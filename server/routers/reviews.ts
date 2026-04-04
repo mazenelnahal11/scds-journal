@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure, editorProcedure } from "../trpc";
 
 export const reviewsRouter = createTRPCRouter({
@@ -39,7 +40,20 @@ export const reviewsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const review = await ctx.db.review.update({
+      const review = await ctx.db.review.findUnique({
+        where: { id: input.reviewId },
+        select: { reviewerId: true, isComplete: true, submissionId: true },
+      });
+
+      if (!review || review.reviewerId !== ctx.session.user.id) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not authorized to submit this review" });
+      }
+
+      if (review.isComplete) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Review has already been submitted" });
+      }
+
+      await ctx.db.review.update({
         where: { id: input.reviewId },
         data: {
           decision: input.decision,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, publicProcedure, protectedProcedure, adminProcedure } from "../trpc";
 
 export const usersRouter = createTRPCRouter({
@@ -11,7 +12,7 @@ export const usersRouter = createTRPCRouter({
         name: true,
         email: true,
         emailVerified: true,
-        image: true,
+        avatarUrl: true,
         role: true,
         bio: true,
         affiliation: true,
@@ -84,12 +85,18 @@ export const usersRouter = createTRPCRouter({
   updateUserRole: adminProcedure
     .input(z.object({ userId: z.string(), newRole: z.enum(["VISITOR", "AUTHOR", "REVIEWER", "SECTION_EDITOR", "EDITOR_IN_CHIEF", "ADMIN"]) }))
     .mutation(async ({ ctx, input }) => {
-      // Prevent removing the very last admin
+      // security: prevent removing the very last admin
       if (input.newRole !== "ADMIN") {
         const adminCount = await ctx.db.user.count({ where: { role: "ADMIN" } });
         const target = await ctx.db.user.findUnique({ where: { id: input.userId } });
+        
         if (target?.role === "ADMIN" && adminCount <= 1) {
-          throw new Error("Cannot demote the last remaining administrator.");
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Cannot demote the last remaining administrator." });
+        }
+
+        // prevent self-demotion
+        if (input.userId === ctx.session.user.id) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Administrators cannot demote themselves. Ask another admin to change your role." });
         }
       }
 

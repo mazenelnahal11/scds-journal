@@ -1,34 +1,45 @@
 import React from "react";
 import { BookOpen, Shield, Globe, Award } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { db } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 
 export default async function AboutPage() {
   // Try to fetch editorial board if available, otherwise just render static
-  const eics = await db.user.findMany({
-    where: { role: "EDITOR_IN_CHIEF" },
-    select: { name: true, affiliation: true, bio: true, avatarUrl: true }
-  });
+  const getEditorialBoard = unstable_cache(
+    async () => {
+      const [eics, sectionEditorAreas] = await Promise.all([
+        db.user.findMany({
+          where: { role: "EDITOR_IN_CHIEF" },
+          select: { name: true, affiliation: true, bio: true, avatarUrl: true }
+        }),
+        db.sectionEditorArea.findMany({
+          include: {
+            user: { select: { name: true, affiliation: true, avatarUrl: true } },
+          }
+        })
+      ]);
 
-  // Fetch section editors with a safe manual lookup (SectionEditorArea has no direct cluster relation)
-  const sectionEditorAreas = await db.sectionEditorArea.findMany({
-    include: {
-      user: { select: { name: true, affiliation: true, avatarUrl: true } },
-    }
-  });
+      const clusterIds = Array.from(new Set(sectionEditorAreas.map((se) => se.clusterId)));
+      const clusters = await db.researchCluster.findMany({
+        where: { id: { in: clusterIds } },
+        select: { id: true, name: true }
+      });
+      const clusterMap = Object.fromEntries(clusters.map(c => [c.id, c.name]));
 
-  // Resolve cluster names manually
-  const clusterIds = Array.from(new Set(sectionEditorAreas.map((se: any) => se.clusterId)));
-  const clusters = await db.researchCluster.findMany({
-    where: { id: { in: clusterIds } },
-    select: { id: true, name: true }
-  });
-  const clusterMap = Object.fromEntries(clusters.map(c => [c.id, c.name]));
+      const sectionEditors = sectionEditorAreas.map(se => ({
+        ...se,
+        clusterName: clusterMap[se.clusterId] || "Unassigned"
+      }));
 
-  const sectionEditors = sectionEditorAreas.map(se => ({
-    ...se,
-    clusterName: clusterMap[se.clusterId] || "Unassigned"
-  }));
+      return { eics, sectionEditors };
+    },
+    ['editorial-board'],
+    { revalidate: 3600, tags: ['editorial-board'] }
+  );
+
+  const { eics, sectionEditors } = await getEditorialBoard();
 
   return (
     <div className="bg-surface min-h-screen">
@@ -112,10 +123,12 @@ export default async function AboutPage() {
                             {eic.avatarUrl && (
                               <div className="w-full md:w-1/3 shrink-0">
                                 <div className="aspect-[3/4] relative overflow-hidden rounded border-2 border-primary/10 shadow-lg">
-                                  <img 
+                                  <Image 
                                     src={eic.avatarUrl} 
                                     alt={eic.name}
-                                    className="object-cover w-full h-full grayscale-[25%] hover:grayscale-0 transition-all duration-500"
+                                    fill
+                                    className="object-cover grayscale-[25%] hover:grayscale-0 transition-all duration-500"
+                                    sizes="(max-width: 768px) 100vw, 33vw"
                                   />
                                 </div>
                               </div>
@@ -150,10 +163,12 @@ export default async function AboutPage() {
                       <div key={idx} className="flex gap-6 p-6 bg-surface-dim/20 rounded border border-surface-dim/10 hover:border-secondary/20 transition-colors group">
                         {se.user.avatarUrl && (
                           <div className="w-24 h-24 shrink-0 relative overflow-hidden rounded shadow-md border border-white/50">
-                            <img 
+                            <Image 
                               src={se.user.avatarUrl} 
                               alt={se.user.name}
-                              className="object-cover w-full h-full filter grayscale-[30%] group-hover:grayscale-0 transition-all duration-500"
+                              fill
+                              className="object-cover filter grayscale-[30%] group-hover:grayscale-0 transition-all duration-500"
+                              sizes="96px"
                             />
                           </div>
                         )}

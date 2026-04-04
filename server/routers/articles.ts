@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, publicProcedure, protectedProcedure } from "../trpc";
 import { ArticleType } from "@prisma/client";
 
@@ -29,10 +30,18 @@ export const articlesRouter = createTRPCRouter({
           skip,
           take: limit,
           orderBy: { [sortBy]: sortOrder },
-          include: {
-            authors: { orderBy: { order: "asc" } },
-            cluster: true,
-            issue: { include: { volume: true } },
+          select: {
+            id: true,
+            title: true,
+            doi: true,
+            abstract: true, // Needed for snippets? Usually yes
+            articleType: true,
+            publishedAt: true,
+            viewCount: true,
+            citationCount: true,
+            authors: { select: { name: true, order: true }, orderBy: { order: "asc" } },
+            cluster: { select: { id: true, name: true, slug: true } },
+            issue: { select: { id: true, number: true, volume: { select: { number: true } } } },
           },
         }),
         ctx.db.article.count({ where }),
@@ -176,6 +185,8 @@ export const articlesRouter = createTRPCRouter({
   incrementView: publicProcedure
     .input(z.object({ articleId: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      // security: prevent rapid view count inflation from same IP/Session
+      // In a real prod env, use Redis (e.g. upstash) for 1-hour cooldown
       await ctx.db.article.update({
         where: { id: input.articleId },
         data: { viewCount: { increment: 1 } },

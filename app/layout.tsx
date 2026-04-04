@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { Noto_Serif, Public_Sans, Work_Sans } from "next/font/google";
+import { Noto_Serif, Public_Sans } from "next/font/google";
 import { TRPCProvider } from "./providers";
 import "./globals.css";
 
@@ -8,6 +7,7 @@ const notoSerif = Noto_Serif({
   display: "swap",
   variable: "--font-noto-serif",
   weight: ["400", "600", "700"],
+  preload: true,
 });
 
 const publicSans = Public_Sans({
@@ -15,16 +15,10 @@ const publicSans = Public_Sans({
   display: "swap",
   variable: "--font-public-sans",
   weight: ["400", "500", "600"],
+  preload: true,
 });
 
-const workSans = Work_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-work-sans",
-  weight: ["400", "500", "600"],
-});
-
-export const metadata: Metadata = {
+export const metadata = {
   title: {
     default: "SCDS Journal — Academic Research in Computing & Data Science",
     template: "%s | SCDS Journal",
@@ -55,7 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${notoSerif.variable} ${publicSans.variable} ${workSans.variable}`}
+      className={`${notoSerif.variable} ${publicSans.variable}`}
     >
       <body className="font-sans antialiased">
         <TRPCProvider>

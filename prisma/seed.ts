@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding database...');
+  
   await prisma.articleAuthor.deleteMany();
   await prisma.article.deleteMany();
   await prisma.submissionAuthor.deleteMany();
@@ -18,7 +18,7 @@ async function main() {
   await prisma.user.deleteMany();
 
   // 1. Create Users (one per role)
-  console.log('Creating users...');
+  
   const passwordHash = await bcrypt.hash('password123', 12);
   
   const visitor = await prisma.user.create({
@@ -85,7 +85,7 @@ Recognized for his contributions, Dr. Khafagy has received multiple awards, incl
   });
 
   // 2. Create Research Clusters
-  console.log('Creating clusters...');
+  
   const clusters = [
     { name: 'Artificial Intelligence & Machine Learning', slug: 'ai-ml', iconKey: 'brain' },
     { name: 'Data Science & Big Data Analytics', slug: 'data-science', iconKey: 'database' },
@@ -112,7 +112,7 @@ Recognized for his contributions, Dr. Khafagy has received multiple awards, incl
   });
 
   // 3. Create Volumes & Issues
-  console.log('Creating volumes and issues...');
+  
   const vol1 = await prisma.volume.create({ data: { number: 1, year: 2024 } });
   const vol2 = await prisma.volume.create({ data: { number: 2, year: 2025 } });
 
@@ -127,7 +127,7 @@ Recognized for his contributions, Dr. Khafagy has received multiple awards, incl
   });
 
   // 4. Create Articles & Submissions
-  console.log('Creating articles...');
+  
   const sampleTitles = [
     'Transformers in Vision: A New Paradigm for Image Classification',
     'Federated Learning on Edge Devices: Challenges and Opportunities',
@@ -189,7 +189,7 @@ Recognized for his contributions, Dr. Khafagy has received multiple awards, incl
     });
   }
 
-  console.log('Seeding complete! 🚀');
+  
 }
 
 main()

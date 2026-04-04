@@ -35,7 +35,7 @@ export default function LoginPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (err: any) {
+    } catch (error) {
       setError("An unexpected error occurred. Please try again.");
       setIsLoading(false);
     }

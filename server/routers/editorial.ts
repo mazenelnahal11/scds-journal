@@ -19,10 +19,19 @@ export const editorialRouter = createTRPCRouter({
       return ctx.db.submission.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        include: {
-          cluster: true,
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          articleType: true,
+          submittedAt: true,
+          createdAt: true,
+          cluster: { select: { id: true, name: true, slug: true } },
           submittedBy: { select: { name: true, email: true } },
-          authors: { where: { isCorresponding: true } },
+          authors: { 
+            where: { isCorresponding: true },
+            select: { name: true, email: true }
+          },
           _count: { select: { reviews: true } },
         },
       });

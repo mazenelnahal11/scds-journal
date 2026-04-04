@@ -65,6 +65,7 @@ model Issue {
   volume        Volume      @relation(fields: [volumeId], references: [id])
 
   @@unique([volumeId, number])
+  @@index([volumeId])
 }
 
 model Submission {
@@ -93,6 +94,10 @@ model Submission {
   submittedBy       User               @relation(fields: [submittedById], references: [id])
   authors           SubmissionAuthor[]
   timeline          SubmissionEvent[]
+
+  @@index([clusterId])
+  @@index([submittedById])
+  @@index([status])
 }
 
 model SubmissionAuthor {
@@ -137,6 +142,9 @@ model Review {
   updatedAt            DateTime        @updatedAt
   reviewer             User            @relation(fields: [reviewerId], references: [id])
   submission           Submission      @relation(fields: [submissionId], references: [id])
+
+  @@index([submissionId])
+  @@index([reviewerId])
 }
 
 model SubmissionEvent {
@@ -177,6 +185,10 @@ model Article {
   citations     Citation[]
 
   @@index([searchVector], type: Gin)
+  @@index([clusterId])
+  @@index([issueId])
+  @@index([publishedAt])
+  @@index([viewCount])
 }
 
 model ArticleAuthor {

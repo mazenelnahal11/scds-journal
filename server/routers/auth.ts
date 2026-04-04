@@ -1,20 +1,14 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, publicProcedure } from "../trpc";
 import bcrypt from "bcryptjs";
 import { generateEmailHtml, sendEmail } from "@/lib/email";
+import { registerSchema } from "@/lib/validations/auth";
 
 export const authRouter = createTRPCRouter({
   /** Register a new user */
   register: publicProcedure
-    .input(
-      z.object({
-        email: z.string().email(),
-        password: z.string().min(8),
-        name: z.string().min(2),
-        affiliation: z.string().optional(),
-        country: z.string().optional(),
-      })
-    )
+    .input(registerSchema)
     .mutation(async ({ ctx, input }) => {
       const existingUser = await ctx.db.user.findUnique({
         where: { email: input.email },

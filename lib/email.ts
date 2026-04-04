@@ -20,12 +20,12 @@ export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
 
   if (!resend) {
     // Development fallback — log email to console
-    console.log("─── EMAIL (dev mode — no RESEND_API_KEY) ───");
-    console.log(`To: ${Array.isArray(to) ? to.join(", ") : to}`);
-    console.log(`From: ${sender}`);
-    console.log(`Subject: ${subject}`);
-    console.log(`Body: ${html.substring(0, 200)}...`);
-    console.log("──────────────────────────────────────────────");
+    
+    
+    
+    
+    
+    
     return { id: "dev-email-" + Date.now() };
   }
 
@@ -43,12 +43,13 @@ export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
       console.error(`Message: ${result.error.message}`);
       console.error("────────────────────────");
     } else {
-      console.log(`Email sent successfully to ${to}. ID: ${result.data?.id}`);
+      
     }
     
     return result;
-  } catch (error: any) {
-    console.error("❌ CRITICAL EMAIL FAILURE:", error.message || error);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("❌ CRITICAL EMAIL FAILURE:", errorMessage);
     throw error;
   }
 }
@@ -100,15 +101,15 @@ export function generateEmailHtml({
         body { margin: 0; padding: 0; background-color: #FAF8FF; -webkit-font-smoothing: antialiased; }
         .wrapper { width: 100%; table-layout: fixed; background-color: #FAF8FF; padding-bottom: 60px; }
         .main { background-color: #ffffff; margin: 0 auto; width: 100%; max-width: 600px; border-spacing: 0; font-family: 'Public Sans', sans-serif; color: #132454; border: 1px solid #D1D8FF; border-bottom: 4px solid #885119; }
-        .header { padding: 40px 0; text-align: center; border-bottom: 1px solid #f3f2ff; }
+        .header { padding: 48px 0; text-align: center; background-color: #132454; border-bottom: 4px solid #885119; }
         .content { padding: 48px 40px; }
-        .footer { padding: 32px 40px; text-align: center; background-color: #132454; color: #ffffff; }
-        h1 { font-family: 'Noto Serif', serif; font-size: 26px; color: #132454; margin: 0; font-weight: 700; }
+        .footer { padding: 32px 40px; text-align: center; background-color: #0F193C; color: #ffffff; }
+        h1 { font-family: 'Noto Serif', serif; font-size: 26px; color: #ffffff; margin: 0; font-weight: 700; }
         h2 { font-family: 'Noto Serif', serif; font-size: 20px; color: #0F193C; margin: 0 0 20px; font-weight: 600; }
         p { font-size: 15px; line-height: 1.7; color: #4A5278; margin: 0 0 16px; }
         .button { display: inline-block; background-color: #885119; color: #ffffff !important; padding: 14px 34px; text-decoration: none; border-radius: 2px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; transition: background 0.2s; }
-        .footer-text { font-size: 12px; opacity: 0.7; margin: 0; line-height: 1.5; color: #D1D8FF; }
-        .accent { color: #885119; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; display: block; margin-top: 8px; }
+        .footer-text { font-size: 11px; opacity: 0.6; margin: 0; line-height: 1.5; color: #D1D8FF; }
+        .accent { color: #D1D8FF; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; display: block; margin-top: 8px; opacity: 0.8; }
       </style>
     </head>
     <body>
@@ -116,10 +117,15 @@ export function generateEmailHtml({
         <table class="main" width="100%">
           <tr>
             <td class="header">
-              <a href="${process.env.NEXT_PUBLIC_APP_URL}" style="text-decoration: none;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" alt="Badya University Logo" style="height: 50px; width: auto; display: block; margin: 0 auto 12px;" />
+              <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}" style="text-decoration: none;">
+                <img 
+                  src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" 
+                  alt="Badya University Logo" 
+                  width="180" 
+                  style="display: block; margin: 0 auto 16px; border: 0;"
+                />
                 <h1>SCDS Journal</h1>
-                <span class="accent">School of Computing & Data Science — Badya University</span>
+                <span class="accent">School of Computing & Data Science</span>
               </a>
             </td>
           </tr>
@@ -135,7 +141,7 @@ export function generateEmailHtml({
               </div>
               ` : ""}
               <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #f3f2ff;">
-                <p style="font-size: 13px; font-style: italic;">
+                <p style="font-size: 14px; font-style: italic; color: #132454;">
                   Best regards,<br>
                   <strong>Editorial Office</strong><br>
                   SCDS Journal | Badya University
@@ -146,7 +152,12 @@ export function generateEmailHtml({
           <tr>
             <td class="footer">
               <a href="https://badyauni.edu.eg" target="_blank" style="text-decoration: none;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" alt="Badya University" style="height: 35px; width: auto; margin-bottom: 12px; filter: brightness(0) invert(1);" />
+                <img 
+                  src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" 
+                  alt="Badya University" 
+                  width="120" 
+                  style="display: block; margin: 0 auto 16px; border: 0;"
+                />
               </a>
               <p class="footer-text">© ${new Date().getFullYear()} School of Computing and Data Science, Badya University</p>
               <p class="footer-text" style="margin-top: 8px;">Giza, Egypt | editor@scds.badyauni.edu.eg</p>

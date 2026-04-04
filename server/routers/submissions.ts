@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import { ArticleType} from "@prisma/client";
 import { getUploadUrl, getManuscriptKey } from "@/lib/storage";
@@ -64,6 +65,15 @@ export const submissionsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const submission = await ctx.db.submission.findUnique({
+        where: { id: input.submissionId },
+        select: { submittedById: true },
+      });
+
+      if (!submission || submission.submittedById !== ctx.session.user.id) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not authorized to modify this submission" });
+      }
+
       const key = getManuscriptKey(input.submissionId, input.filename || "manuscript.pdf");
       await ctx.db.submission.update({
         where: { id: input.submissionId },
@@ -76,6 +86,19 @@ export const submissionsRouter = createTRPCRouter({
   submit: protectedProcedure
     .input(z.object({ submissionId: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.submission.findUnique({
+        where: { id: input.submissionId },
+        select: { submittedById: true, status: true },
+      });
+
+      if (!existing || existing.submittedById !== ctx.session.user.id) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not authorized to submit this manuscript" });
+      }
+
+      if (existing.status !== "DRAFT") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Only drafts can be submitted" });
+      }
+
       const submission = await ctx.db.submission.update({
         where: { id: input.submissionId },
         data: {
@@ -117,7 +140,7 @@ export const submissionsRouter = createTRPCRouter({
   getById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
-      return ctx.db.submission.findUnique({
+      const submission = await ctx.db.submission.findUnique({
         where: { id: input.id },
         include: {
           cluster: true,
@@ -132,6 +155,28 @@ export const submissionsRouter = createTRPCRouter({
           timeline: { orderBy: { createdAt: "desc" } },
         },
       });
+
+      if (!submission) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      // SECURITY: Blind review check
+      // redact reviewers if the requestor is the author and paper is still in review/process
+      const isAuthor = submission.submittedById === ctx.session.user.id;
+      const isAdminOrEditor = ["ADMIN", "SECTION_EDITOR", "EDITOR_IN_CHIEF"].includes(ctx.session.user.role);
+
+      if (isAuthor && !isAdminOrEditor) {
+        return {
+          ...submission,
+          reviews: submission.reviews.map(r => ({
+            ...r,
+            reviewer: { id: "redacted", name: "Peer Reviewer" },
+            confidentialComments: null, // Hide internal editor notes from authors
+          })),
+        };
+      }
+
+      return submission;
     }),
 
   /** Withdraw a submission */
