@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-scds_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scds_password}
+      POSTGRES_DB: ${POSTGRES_DB:-scds_journal}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio
+    restart: always
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-password123}
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data_prod:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-scds_user}:${POSTGRES_PASSWORD:-scds_password}@db:5432/${POSTGRES_DB:-scds_journal}?schema=public
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-your_secure_random_string_of_at_least_32_chars_here}
+      - MINIO_ENDPOINT=http://minio:9000
+      - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER:-admin}
+      - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD:-password123}
+      - AWS_S3_BUCKET_NAME=scds-journal-files
+      - AWS_REGION=us-east-1
+      - NEXT_PUBLIC_APP_URL=${NEXTAUTH_URL:-http://localhost:3000}
+    depends_on:
+      - db
+      - minio
+
+volumes:
+  postgres_data_prod:
+  minio_data_prod:

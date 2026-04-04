@@ -2,26 +2,449 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── SCDS Journal Design System ─────────────────────────── */
+/* Brand: "The Digital Curator" — gallery-like, editorial restraint */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Primary Palette — from Badya University brand */
+  --color-primary: #132454;
+  --color-primary-dark: #0F193C;
+  --color-secondary: #885119;
+  --color-secondary-light: #C8864A;
+  --color-secondary-dark: #6B3E12;
+  --color-tertiary: #34240C;
+
+  /* Surface System */
+  --surface: #FAF8FF;
+  --surface-low: #F3F2FF;
+  --surface-card: #FFFFFF;
+  --surface-dim: #D1D8FF;
+  --surface-dark: #132454;
+
+  /* Typography */
+  --text-primary: #0F193C;
+  --text-secondary: #4A5278;
+  --text-muted: #6B7280;
+  --text-on-dark: #FFFFFF;
+  --text-copper: #885119;
+
+  /* Semantic */
+  --color-success: #15803D;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+  --color-info: #1D4ED8;
+
+  /* Outline/Border */
+  --outline-variant: rgba(79, 84, 115, 0.2);
+
+  /* Shadows */
+  --shadow-card: 0 2px 8px rgba(15, 25, 60, 0.04);
+  --shadow-card-hover: 0 16px 32px rgba(15, 25, 60, 0.06);
+  --shadow-nav: 0 1px 3px rgba(15, 25, 60, 0.08);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* Layout */
+  --max-content-width: 1280px;
+  --nav-height: 72px;
+
+  /* Spacing scale (multiples of 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── BASE RESET ─────────────────────────────────────────── */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
+
+  /* Universal smooth scrolling & basic transitions */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  a, button {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Form Elements */
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-balance tracking-tight font-serif;
+  }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ─── TYPOGRAPHY SCALE ───────────────────────────────────── */
+
+.display-lg {
+  font-family: var(--font-noto-serif), serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.display-md {
+  font-family: var(--font-noto-serif), serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.heading-xl {
+  font-family: var(--font-noto-serif), serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.heading-lg {
+  font-family: var(--font-noto-serif), serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.heading-md {
+  font-family: var(--font-noto-serif), serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.body-lg {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+}
+
+.body-md {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.body-sm {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.label-lg {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.label-md {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.label-sm {
+  font-family: var(--font-public-sans), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ─── LAYOUT UTILITIES ───────────────────────────────────── */
+
+.container-page {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .container-page {
+    padding-left: var(--space-12);
+    padding-right: var(--space-12);
   }
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    padding-left: var(--space-20);
+    padding-right: var(--space-20);
+  }
+}
+
+/* ─── COMPONENT STYLES ───────────────────────────────────── */
+
+/* The "No-Line Rule" — structural boundaries via background color shifts only */
+/* Exception: copper left-accent border on info callouts (3px) */
+
+/* Article Card */
+.article-card {
+  background: var(--surface-card);
+  border-radius: 2px;
+  padding: var(--space-6);
+  transition: box-shadow var(--transition-normal);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.article-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  border: none;
+  outline: none;
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--color-secondary);
+  color: var(--text-on-dark);
+}
+
+.btn-primary:hover {
+  background: var(--color-secondary-dark);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-secondary);
+  border: 1.5px solid var(--color-secondary);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-low);
+}
+
+.btn-ghost {
+  background: none;
+  border: none;
+  color: var(--color-secondary);
+  padding: 0;
+  height: auto;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.9375rem;
+}
+
+.btn-ghost:hover {
+  opacity: 0.8;
+}
+
+.btn-destructive {
+  background: var(--color-error);
+  color: var(--text-on-dark);
+}
+
+.btn-destructive:hover {
+  background: #b91c1c;
+}
+
+/* Forms & Inputs — bottom-line style, no box border */
+.input-field {
+  width: 100%;
+  padding: var(--space-3) 0;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--outline-variant);
+  outline: none;
+  transition: all var(--transition-normal);
+}
+
+.input-field:focus {
+  border-bottom-color: var(--color-secondary);
+  background: var(--surface-card);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.input-error {
+  border-bottom-color: var(--color-error) !important;
+}
+
+.input-error-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-error);
+  margin-top: var(--space-1);
+}
+
+/* Tag/Badge */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 2px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-copper);
+  background: var(--surface-low);
+}
+
+/* Status Badges */
+.badge-draft { background: #f3f4f6; color: #6b7280; }
+.badge-submitted { background: #dbeafe; color: #1d4ed8; }
+.badge-in-review { background: #fef3c7; color: #d97706; }
+.badge-revision { background: #ffedd5; color: #ea580c; }
+.badge-accepted { background: #dcfce7; color: #15803d; }
+.badge-rejected { background: #fee2e2; color: #dc2626; }
+.badge-published { background: #132454; color: #ffffff; }
+
+/* Research Cluster Cards */
+.cluster-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  padding: var(--space-6);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.cluster-card:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Abstract callout with copper left accent */
+.abstract-callout {
+  padding-left: var(--space-6);
+  border-left: 3px solid var(--color-secondary);
+  font-style: italic;
+}
+
+/* Glassmorphism Navbar */
+.nav-glass {
+  background: rgba(19, 36, 84, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Loading Skeleton */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-low) 25%,
+    var(--surface-dim) 50%,
+    var(--surface-low) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+/* Copper wire geometric background pattern */
+.copper-wire-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z' fill='none' stroke='%23885119' stroke-width='0.5' opacity='0.08'/%3E%3Cpath d='M30 10L50 30L30 50L10 30Z' fill='none' stroke='%23885119' stroke-width='0.3' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-dim);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Focus styles for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(136, 81, 25, 0.2);
+  color: var(--text-primary);
+}
+
+/* ─── AESTHETIC TEXT SHADOWS ──────────────────────────────── */
+
+.text-shadow-glow {
+  text-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+}
+
+.text-shadow-copper {
+  text-shadow: 0 4px 30px rgba(136, 81, 25, 0.4), 0 2px 10px rgba(136, 81, 25, 0.2);
+}
+
+.text-shadow-dark {
+  text-shadow: 0 4px 12px rgba(19, 36, 84, 0.25);
+}
+
+.text-shadow-elegant {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 12px 24px rgba(0, 0, 0, 0.15);
 }
