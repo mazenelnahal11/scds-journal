@@ -79,7 +79,7 @@
   html {
     scroll-behavior: smooth;
   }
-  
+
   a, button {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -447,4 +447,111 @@ body {
 
 .text-shadow-elegant {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Mobile nav slide-in animation */
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: slideIn 0.25s ease-out;
+}
+
+/* ─── LUXURY ACADEMIC STYLES & PATTERNS ───────────────────── */
+
+.hero-mesh-gradient {
+  background: radial-gradient(circle at 15% 20%, rgba(200, 134, 74, 0.15) 0%, transparent 40%),
+              radial-gradient(circle at 85% 75%, rgba(209, 216, 255, 0.12) 0%, transparent 50%),
+              radial-gradient(circle at 50% 50%, rgba(19, 36, 84, 1) 0%, #0c1635 100%);
+}
+
+.copper-gradient-text {
+  background: linear-gradient(135deg, #e8a86b 0%, #c8864a 50%, #885119 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.card-academic {
+  background: #ffffff;
+  border: 1px solid rgba(209, 216, 255, 0.6);
+  border-radius: 4px;
+  box-shadow: 0 4px 20px -2px rgba(19, 36, 84, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-academic:hover {
+  border-color: rgba(200, 134, 74, 0.5);
+  box-shadow: 0 16px 36px -4px rgba(19, 36, 84, 0.1), 0 0 0 1px rgba(200, 134, 74, 0.2);
+  transform: translateY(-3px);
+}
+
+.stat-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 242, 255, 0.6) 100%);
+  border: 1px solid rgba(209, 216, 255, 0.8);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #885119, #c8864a, #885119);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stat-card:hover::before {
+  opacity: 1;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -4px rgba(19, 36, 84, 0.08);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+
+.pattern-dots {
+  background-image: radial-gradient(rgba(136, 81, 25, 0.15) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.pattern-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(209, 216, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(209, 216, 255, 0.2) 1px, transparent 1px);
+}
+
+/* Consistent operational typography and accessible feedback. */
+@keyframes pageEnter { from { transform: translateY(6px); } to { transform: translateY(0); } }
+.page-enter { animation: pageEnter .3s ease-out; }
+.display-sm { font-family: var(--font-noto-serif), serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; line-height: 1.25; }
+.heading-sm { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.feedback-notice { display: flex; gap: 12px; align-items: start; padding: 16px; background: white; color: var(--text-primary); border-left: 4px solid; border-radius: 8px; box-shadow: 0 8px 32px rgba(15,25,60,.18); }
+.confirmation-dialog { margin: auto; width: min(480px, calc(100% - 32px)); padding: 28px; border: 1px solid var(--outline-variant); border-radius: 12px; color: var(--text-primary); background: var(--surface-card); }
+.confirmation-dialog::backdrop { background: rgba(15,25,60,.6); backdrop-filter: blur(3px); }
+button:disabled { cursor: not-allowed; opacity: .6; }
+.badge-in-review { color: #92400e; }
+.badge-revision { color: #9a3412; }
+@media (max-width: 640px) {
+  .display-lg { font-size: clamp(2rem, 8vw, 3rem); }
+  .display-md { font-size: 1.875rem; }
+  .btn { white-space: normal; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

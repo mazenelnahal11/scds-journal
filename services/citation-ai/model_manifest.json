@@ -1,0 +1,25 @@
+{
+  "schema_version": "2",
+  "model_id": "badya-citation-dual-qwen42e3-int8-v1",
+  "confidence_threshold": 0.9,
+  "relation_temperature": 1.2186160697633026,
+  "citation_temperature": 2.888043075391505,
+  "citation_member": "42_selected",
+  "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b",
+  "precision_profile": "int8_fp16_cpu_relation_v1",
+  "parent_artifact_id": "092f4bec075768af8e044986a3bd29bb4071a1f4da25e3580d7f6cc5598223eb",
+  "calibration_origin_artifact_id": "092f4bec075768af8e044986a3bd29bb4071a1f4da25e3580d7f6cc5598223eb",
+  "max_input_tokens": 4096,
+  "relation_device": "cpu",
+  "citation_device": "cuda:0",
+  "runtime_files": {
+    "service.py": "4f24aa45ab266e39ff47f1c40c7c6f272c05672066ca8cd5b22015e09d813858",
+    "low_memory.py": "d5d3a5b06835bb4a24bafcceb6d4a0bc3bc86dbd214518e7ea6a263c67a2a72d",
+    "job_server.py": "78b18be35be7bc4aa8a26fd10cdcb6489e7d0b79ca849461f6382fc56a3b4b67",
+    "pdf_tools.py": "8ba06254d7ed0de92d5f88439d91373ecc18acdbdaed3e808a5ba8b2a40e4260",
+    "run_local.py": "c21037b918409dd68ac645744ecb3a88e8a7113b893b9ebe63e5c38414001b61",
+    "frozen_fp32_profile.json": "ecbe4558ceb2d44a4a9a36fbaaf5e1fe28a796236f411ebc0185521b72b1ba3b",
+    "requirements-4060.txt": "7fcfc1202beb63a298d609e6d89f890b4dd149910830a615c0469892966a24d7"
+  },
+  "artifact_id": "c617eed3f113827d48fb2e4fbd18c442bc0f7432ce90780cacb036fc6ffa6e14"
+}

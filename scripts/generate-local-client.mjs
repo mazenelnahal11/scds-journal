@@ -1,0 +1,12 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const root = new URL("../", import.meta.url);
+let schema = await readFile(new URL("prisma/schema.prisma", root), "utf8");
+schema = schema.replace('provider = "prisma-client-js"', 'provider = "prisma-client-js"\n  output = "../generated/prisma-local"');
+schema = schema.replace(/provider\s*=\s*"sqlserver"/, 'provider = "sqlite"').replace('env("DATABASE_URL")', 'env("LOCAL_DATABASE_URL")');
+schema = schema.replace(/\s+@db\.\w+(?:\([^)]*\))?/g, "");
+await mkdir(new URL("generated/", root), { recursive: true });
+await writeFile(new URL("prisma/schema.local.prisma", root), schema);
+const result = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/prisma/build/index.js", root)), "generate", "--schema", "prisma/schema.local.prisma"], { cwd: root, stdio: "inherit" });
+if (result.status) process.exit(result.status);

@@ -1,56 +1,61 @@
-import { Resend } from "resend";
+import { createEmailTransport } from "./smtp";
+import { smtpConfiguration } from "./mail-config";
+import { JOURNAL_EMAIL } from "./journal";
+import type { PrismaClient } from "@prisma/client";
+import { db } from "./db";
+import { localMode } from "./local-mode";
+import { emailDeliveryEnabled } from "./email-policy";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  queueEmail,
+  processEmailQueue,
+  type EmailMessage,
+} from "./email-outbox";
 
-const resend = process.env.RESEND_API_KEY
-  ? new Resend(process.env.RESEND_API_KEY)
-  : null;
-
-interface SendEmailOptions {
-  to: string | string[];
-  subject: string;
-  html: string;
-  from?: string;
+export function escapeHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        character
+      ]!,
+  );
 }
 
-/**
- * Send a transactional email via Resend.
- * Falls back to console logging in development if no API key is configured.
- */
-export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
-  const sender = from || process.env.EMAIL_FROM || "SCDS Journal <noreply@scdsjournal.badyauni.edu.eg>";
+export async function sendEmail(
+  message: EmailMessage,
+  client: Pick<PrismaClient, "emailDelivery"> = db,
+) {
+  if (!emailDeliveryEnabled()) return { id: null, queued: false, disabled: true };
+  if (!localMode()) smtpConfiguration(process.env);
+  const job = await queueEmail(message, client);
+  return { id: job.id, queued: true };
+}
 
-  if (!resend) {
-    // Development fallback — log email to console
-    
-    
-    
-    
-    
-    
-    return { id: "dev-email-" + Date.now() };
-  }
-
-  try {
-    const result = await resend.emails.send({
-      from: sender,
-      to: Array.isArray(to) ? to : [to],
-      subject,
-      html,
+export async function processPendingEmails() {
+  if (!emailDeliveryEnabled()) return { sent: 0, retried: 0, disabled: true };
+  if (localMode()) {
+    const directory = path.join(process.cwd(), ".local-data/mail"); await mkdir(directory, { recursive: true });
+    return processEmailQueue(async (message, id) => {
+      await writeFile(path.join(directory, id + ".json"), JSON.stringify({ ...message, transport: "local-file", createdAt: new Date().toISOString() }, null, 2));
     });
-    
-    if (result.error) {
-      console.error("─── RESEND API ERROR ───");
-      console.error(`Code: ${result.error.name}`);
-      console.error(`Message: ${result.error.message}`);
-      console.error("────────────────────────");
-    } else {
-      
-    }
-    
-    return result;
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ CRITICAL EMAIL FAILURE:", errorMessage);
-    throw error;
+  }
+  const transport = await createEmailTransport();
+  try {
+    return await processEmailQueue(async (message, id) => {
+      const result = await transport.sendMail({
+        ...message,
+        from: process.env.EMAIL_FROM!,
+        replyTo: JOURNAL_EMAIL,
+        messageId: `<${id}@badyauni.edu.eg>`,
+      });
+      if (result.rejected.length)
+        throw new Error("University SMTP rejected a recipient.");
+      return result;
+    });
+  } finally {
+    transport.close();
   }
 }
 
@@ -89,6 +94,11 @@ export function generateEmailHtml({
   ctaText?: string;
   ctaUrl?: string;
 }): string {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (!appUrl)
+    throw new Error(
+      "Configure NEXT_PUBLIC_APP_URL before generating journal email.",
+    );
   return `
     <!DOCTYPE html>
     <html lang="en">
@@ -117,11 +127,11 @@ export function generateEmailHtml({
         <table class="main" width="100%">
           <tr>
             <td class="header">
-              <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}" style="text-decoration: none;">
-                <img 
-                  src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" 
-                  alt="Badya University Logo" 
-                  width="180" 
+              <a href="${escapeHtml(appUrl)}" style="text-decoration: none;">
+                <img
+                  src="${escapeHtml(appUrl)}/images/brand/badya-logo.png"
+                  alt="Badya University Logo"
+                  width="180"
                   style="display: block; margin: 0 auto 16px; border: 0;"
                 />
                 <h1>SCDS Journal</h1>
@@ -135,11 +145,15 @@ export function generateEmailHtml({
               <div style="margin-bottom: 30px;">
                 ${body}
               </div>
-              ${ctaText && ctaUrl ? `
+              ${
+                ctaText && ctaUrl
+                  ? `
               <div style="text-align: center; margin-top: 40px;">
                 <a href="${ctaUrl}" class="button">${ctaText}</a>
               </div>
-              ` : ""}
+              `
+                  : ""
+              }
               <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #f3f2ff;">
                 <p style="font-size: 14px; font-style: italic; color: #132454;">
                   Best regards,<br>
@@ -152,18 +166,18 @@ export function generateEmailHtml({
           <tr>
             <td class="footer">
               <a href="https://badyauni.edu.eg" target="_blank" style="text-decoration: none;">
-                <img 
-                  src="https://upload.wikimedia.org/wikipedia/commons/d/da/Badya-University-Logo-Modified-Beige-PNG.png" 
-                  alt="Badya University" 
-                  width="120" 
+                <img
+                  src="${escapeHtml(appUrl)}/images/brand/badya-logo.png"
+                  alt="Badya University"
+                  width="120"
                   style="display: block; margin: 0 auto 16px; border: 0;"
                 />
               </a>
               <p class="footer-text">© ${new Date().getFullYear()} School of Computing and Data Science, Badya University</p>
-              <p class="footer-text" style="margin-top: 8px;">Giza, Egypt | editor@scds.badyauni.edu.eg</p>
+              <p class="footer-text" style="margin-top: 8px;">Giza, Egypt | ${JOURNAL_EMAIL}</p>
               <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
                 <p class="footer-text" style="font-size: 10px; opacity: 0.5;">
-                  You received this email because of your registration on SCDS Journal. 
+                  You received this email because of your registration on SCDS Journal.
                   If you did not initiate this request, please disregard this email.
                 </p>
               </div>

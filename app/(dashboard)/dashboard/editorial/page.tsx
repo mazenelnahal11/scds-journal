@@ -3,12 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc";
-import { Search, Filter, BookOpen, Clock, AlertCircle, ArrowRight, UserCircle } from "lucide-react";
+import { Filter, Clock, AlertCircle, ArrowRight, UserCircle } from "lucide-react";
 import { format } from "date-fns";
 
 export default function EditorialQueuePage() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  
+
   // Use the established getQueue router
   const { data: queue, isLoading } = trpc.editorial.getQueue.useQuery({
     status: statusFilter === "ALL" ? undefined : statusFilter,
@@ -24,22 +24,22 @@ export default function EditorialQueuePage() {
       </div>
 
       <div className="bg-surface-card border border-surface-dim shadow-sm rounded sharp overflow-hidden">
-        
+
         {/* Controls Bar */}
         <div className="p-4 md:p-6 border-b border-surface-dim bg-surface-low/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-text-muted" />
             <span className="text-sm font-bold tracking-wider uppercase font-work text-text-secondary">Filter by Status</span>
           </div>
-          
+
           <div className="flex flex-wrap gap-2">
-            {["ALL", "SUBMITTED", "UNDER_REVIEW", "REVISION_REQUESTED", "ACCEPTED"].map(status => (
+            {["ALL", "SUBMITTED", "DESK_REVIEW", "IN_REVIEW", "REVISION_REQUESTED", "ACCEPTED", "REJECTED"].map(status => (
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
                 className={`px-3 py-1.5 text-xs font-bold rounded cursor-pointer transition-colors ${
-                  statusFilter === status 
-                    ? "bg-primary text-text-on-dark shadow-sm" 
+                  statusFilter === status
+                    ? "bg-primary text-text-on-dark shadow-sm"
                     : "bg-surface text-text-secondary border border-surface-dim hover:border-secondary/50"
                 }`}
               >
@@ -76,7 +76,7 @@ export default function EditorialQueuePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-dim/60">
-                {queue.map((sub: any) => (
+                {queue.map((sub) => (
                   <tr key={sub.id} className="hover:bg-surface-low transition-colors group">
                     <td className="px-6 py-4 max-w-[300px]">
                       <div className="font-serif text-primary font-bold text-base line-clamp-2 mb-1">
@@ -88,7 +88,7 @@ export default function EditorialQueuePage() {
                         </span>
                       </div>
                     </td>
-                    
+
                     <td className="px-6 py-4 hidden md:table-cell">
                       <div className="flex items-center gap-2">
                         <UserCircle className="w-4 h-4 text-text-muted" />
@@ -101,12 +101,12 @@ export default function EditorialQueuePage() {
                     <td className="px-6 py-4">
                       <div className={`tag text-[10px] w-full justify-center ${
                         sub.status === 'SUBMITTED' ? 'badge-in-review' :
-                        sub.status === 'UNDER_REVIEW' ? 'badge-revision bg-blue-100 text-blue-800' :
+                        sub.status === 'IN_REVIEW' ? 'badge-revision bg-blue-100 text-blue-800' :
                         sub.status === 'ACCEPTED' ? 'badge-accepted' : 'badge-draft'
                       }`}>
                         {sub.status.replace(/_/g, ' ')}
                       </div>
-                      {sub.status === 'UNDER_REVIEW' && (
+                      {sub.status === 'IN_REVIEW' && (
                         <div className="text-[10px] text-center mt-1 text-text-muted font-bold">
                           {sub._count?.reviews || 0} Reviews
                         </div>
@@ -114,13 +114,13 @@ export default function EditorialQueuePage() {
                     </td>
 
                     <td className="px-6 py-4 hidden lg:table-cell text-[11px] text-text-muted">
-                      <div><span className="font-medium text-text-secondary">Submitted:</span> {format(new Date(sub.createdAt), "MMM d, yyyy")}</div>
-                      <div><span className="font-medium text-text-secondary">Updated:</span> {format(new Date(sub.updatedAt), "MMM d, yyyy")}</div>
+                      {sub.createdAt && <div><span className="font-medium text-text-secondary">Submitted:</span> {format(new Date(sub.createdAt), "MMM d, yyyy")}</div>}
+                      {sub.updatedAt && <div><span className="font-medium text-text-secondary">Updated:</span> {format(new Date(sub.updatedAt), "MMM d, yyyy")}</div>}
                     </td>
 
                     <td className="px-6 py-4 text-right">
-                      <Link 
-                        href={`/dashboard/editorial/${sub.id}`} 
+                      <Link
+                        href={`/dashboard/editorial/${sub.id}`}
                         className="inline-flex items-center gap-1 btn btn-secondary !px-4 h-9 !text-xs"
                       >
                         Manage <ArrowRight className="w-3 h-3" />

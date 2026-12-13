@@ -14,12 +14,12 @@ const ARTICLE_TYPES = [
 export default function BrowsePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  
+
   // State from URL
   const initQuery = searchParams.get("q") || "";
   const initCluster = searchParams.get("cluster") || "";
   const initType = searchParams.get("type") || "";
-  const initPage = parseInt(searchParams.get("page") || "1");
+  const initPage = Math.max(1, parseInt(searchParams.get("page") || "1") || 1);
 
   const [query, setQuery] = useState(initQuery);
   const [searchInput, setSearchInput] = useState(initQuery);
@@ -34,7 +34,7 @@ export default function BrowsePage() {
     if (newCluster) params.set("cluster", newCluster);
     if (newType) params.set("type", newType);
     if (newPage > 1) params.set("page", newPage.toString());
-    
+
     router.push(`/browse?${params.toString()}`);
   };
 
@@ -44,7 +44,7 @@ export default function BrowsePage() {
     setQuery(searchParams.get("q") || "");
     setClusterId(searchParams.get("cluster") || "");
     setArticleType(searchParams.get("type") || "");
-    setPage(parseInt(searchParams.get("page") || "1"));
+    setPage(Math.max(1, parseInt(searchParams.get("page") || "1") || 1));
   }, [searchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -65,15 +65,16 @@ export default function BrowsePage() {
   };
 
   // Data fetching
-  const { data: clusters } = trpc.clusters.getAll.useQuery();
-  const { data, isLoading, isFetching } = trpc.articles.search.useQuery(
+  const { data: clusters, isPending: clustersPending } = trpc.clusters.getAll.useQuery();
+  const { data, isLoading, isFetching, error, refetch } = trpc.articles.search.useQuery(
     {
       query: query || undefined,
-      clusterId: clusterId || undefined,
-      articleType: articleType || undefined,
+      clusterId: clusters?.find(cluster => cluster.id === clusterId || cluster.slug === clusterId)?.id,
+      articleType: ARTICLE_TYPES.find(type => type === articleType),
       page,
       limit: 12,
     },
+    { enabled: !clusterId || !clustersPending, placeholderData: (previous) => previous },
   );
 
   return (
@@ -84,7 +85,7 @@ export default function BrowsePage() {
          <div className="container-page relative z-10">
            <h1 className="display-lg mb-4">Browse Research</h1>
            <p className="body-lg text-surface/80 max-w-2xl">
-             Explore our open-access archive spanning computing algorithms, 
+             Explore our open-access archive spanning computing algorithms,
              system architectures, and cutting-edge data science methodologies.
            </p>
          </div>
@@ -96,9 +97,10 @@ export default function BrowsePage() {
           <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" />
-              <input 
-                type="text" 
-                placeholder="Search by title, abstract, or keywords..." 
+              <input
+                type="text"
+                placeholder="Search by title, abstract, or keywords..."
+                aria-label="Search published articles"
                 className="input-field !pl-12 !h-12 text-lg"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -114,22 +116,24 @@ export default function BrowsePage() {
             <div className="flex items-center gap-2 text-sm font-medium text-text-secondary mr-2">
               <Filter className="w-4 h-4" /> Filters:
             </div>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-              <select 
+              <select
                 className="input-field !py-2 !text-sm"
                 value={clusterId}
+                aria-label="Filter by research cluster"
                 onChange={(e) => handleFilterChange("cluster", e.target.value)}
               >
                 <option value="">All Research Clusters</option>
-                {clusters?.map((c: any) => (
+                {clusters?.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
 
-              <select 
+              <select
                 className="input-field !py-2 !text-sm"
                 value={articleType}
+                aria-label="Filter by article type"
                 onChange={(e) => handleFilterChange("type", e.target.value)}
               >
                 <option value="">All Article Types</option>
@@ -140,7 +144,7 @@ export default function BrowsePage() {
             </div>
 
             {(query || clusterId || articleType) && (
-              <button 
+              <button
                 onClick={clearFilters}
                 className="btn bg-surface-dim hover:bg-surface-dark text-text-secondary h-10 md:w-auto"
               >
@@ -168,6 +172,12 @@ export default function BrowsePage() {
               <div key={i} className="h-64 bg-surface-dim animate-pulse rounded sharp"></div>
             ))}
           </div>
+        ) : error ? (
+          <div role="alert" className="text-center py-16 bg-surface-card rounded-lg border border-surface-dim">
+            <h2 className="heading-md mb-3">Articles temporarily unavailable</h2>
+            <p className="body-md text-text-secondary mb-6">We could not load the research collection. Please try again shortly.</p>
+            <button className="btn btn-secondary" onClick={() => refetch()}>Try again</button>
+          </div>
         ) : data?.articles.length === 0 ? (
           <div className="text-center py-24 bg-surface-dim rounded sharp">
              <Search className="w-12 h-12 text-text-muted mx-auto mb-4 opacity-50" />
@@ -181,7 +191,7 @@ export default function BrowsePage() {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {data?.articles.map(article => (
-                <ArticleCard key={article.id} article={article as any} />
+                <ArticleCard key={article.id} article={article} />
               ))}
             </div>
 

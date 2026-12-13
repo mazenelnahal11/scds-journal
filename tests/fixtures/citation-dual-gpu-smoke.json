@@ -1,0 +1,1726 @@
+{
+  "fixture_kind": "recorded_real_model_gpu_service_smoke_BF16",
+  "source_return_sha256": "853fc30bf436b11142b87ec2c665ae5c407b2c78ba3dad3430d28aa6091703a1",
+  "records": [
+    {
+      "public_dataset_pair_id": "sciciteval:196",
+      "payload": {
+        "request_id": "sciciteval:196",
+        "claim": "UCF-101, HMDB-51 and YouTube videos datasets are used for supervised learning.",
+        "evidence": "To train the unsupervised models, we used a subset of the Sports-1M dataset(Karpathy et\u00a0al., 2014), that contains 1\u00a0million YouTube clips.Even though this dataset is labelled for actions, we didnot do any supervised experiments on it because of logistical constraints withworking with such a huge dataset. We instead collected 300 hours of video byrandomly sampling 10 second clips from the dataset. It is possible to collectbetter samples if instead of choosing randomly, we extracted videos where a lot ofmotion is happening and where there are no shot boundaries. However, we did notdo so in the spirit of unsupervised learning, and because we did not want tointroduce any unnatural bias in the samples. We also used the supervised datasets (UCF-101 and HMDB-51) for unsupervised training. However, we found that using them did not give any significant advantage over just using the YouTubevideos.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:196",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "6c4951e1cfb8e12fa3101996a5c64cf2e8c0116fe773f766660323ea5d553e6f",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "CONTRADICT",
+          "probabilities": {
+            "SUPPORT": 0.07385145658232117,
+            "CONTRADICT": 0.908638143144632,
+            "NOINFO": 0.017510400273046893
+          },
+          "confidence": 0.908638143144632,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "NOT_ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.5961712668943688,
+            "ACCURATE": 0.4038287331056312
+          },
+          "confidence": 0.5961712668943688,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.972998857498169
+        },
+        "flags": [
+          "LOW_CITATION_CONFIDENCE",
+          "POSSIBLE_CONTRADICTION"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 305,
+              "text": "To train the unsupervised models, we used a subset of the Sports-1M dataset(Karpathy et\u00a0al., 2014), that contains 1\u00a0million YouTube clips.Even though this dataset is labelled for actions, we didnot do any supervised experiments on it because of logistical constraints withworking with such a huge dataset.",
+              "target_probability_drop": 0.1338031937118942
+            },
+            {
+              "start_utf16": 793,
+              "end_utf16": 900,
+              "text": "However, we found that using them did not give any significant advantage over just using the YouTubevideos.",
+              "target_probability_drop": 0.03604862682346499
+            },
+            {
+              "start_utf16": 306,
+              "end_utf16": 399,
+              "text": "We instead collected 300 hours of video byrandomly sampling 10 second clips from the dataset.",
+              "target_probability_drop": 0.029739174302931826
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 306,
+              "end_utf16": 399,
+              "text": "We instead collected 300 hours of video byrandomly sampling 10 second clips from the dataset.",
+              "target_probability_drop": 0.021002058580743443,
+              "omitted_probabilities": [
+                0.5751692083136254,
+                0.4248307916863746
+              ]
+            },
+            {
+              "start_utf16": 567,
+              "end_utf16": 706,
+              "text": "However, we did notdo so in the spirit of unsupervised learning, and because we did not want tointroduce any unnatural bias in the samples.",
+              "target_probability_drop": 0.010462080156885434,
+              "omitted_probabilities": [
+                0.5857091867374834,
+                0.41429081326251654
+              ]
+            }
+          ],
+          "source_fragment_count": 6,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 305,
+              "text": "To train the unsupervised models, we used a subset of the Sports-1M dataset(Karpathy et\u00a0al., 2014), that contains 1\u00a0million YouTube clips.Even though this dataset is labelled for actions, we didnot do any supervised experiments on it because of logistical constraints withworking with such a huge dataset.",
+              "target_probability_drop": -0.10766599188657211,
+              "omitted_probabilities": [
+                0.7038372587809409,
+                0.29616274121905894
+              ]
+            },
+            {
+              "start_utf16": 306,
+              "end_utf16": 399,
+              "text": "We instead collected 300 hours of video byrandomly sampling 10 second clips from the dataset.",
+              "target_probability_drop": 0.021002058580743443,
+              "omitted_probabilities": [
+                0.5751692083136254,
+                0.4248307916863746
+              ]
+            },
+            {
+              "start_utf16": 400,
+              "end_utf16": 566,
+              "text": "It is possible to collectbetter samples if instead of choosing randomly, we extracted videos where a lot ofmotion is happening and where there are no shot boundaries.",
+              "target_probability_drop": -0.020655478027064467,
+              "omitted_probabilities": [
+                0.6168267449214333,
+                0.38317325507856675
+              ]
+            },
+            {
+              "start_utf16": 567,
+              "end_utf16": 706,
+              "text": "However, we did notdo so in the spirit of unsupervised learning, and because we did not want tointroduce any unnatural bias in the samples.",
+              "target_probability_drop": 0.010462080156885434,
+              "omitted_probabilities": [
+                0.5857091867374834,
+                0.41429081326251654
+              ]
+            },
+            {
+              "start_utf16": 707,
+              "end_utf16": 792,
+              "text": "We also used the supervised datasets (UCF-101 and HMDB-51) for unsupervised training.",
+              "target_probability_drop": -0.1966045054130232,
+              "omitted_probabilities": [
+                0.792775772307392,
+                0.2072242276926079
+              ]
+            },
+            {
+              "start_utf16": 793,
+              "end_utf16": 900,
+              "text": "However, we found that using them did not give any significant advantage over just using the YouTubevideos.",
+              "target_probability_drop": -0.06066532881530784,
+              "omitted_probabilities": [
+                0.6568365957096767,
+                0.3431634042903232
+              ]
+            }
+          ],
+          "relation_interventions": 6,
+          "citation_interventions": 6,
+          "interventions": 12
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 862.102,
+          "explanation_ms": 519.773,
+          "relation_total_ms": 891.169,
+          "citation_total_ms": 490.833,
+          "total_ms": 1382.127
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:206",
+      "payload": {
+        "request_id": "sciciteval:206",
+        "claim": "Error in predicting the future and the performance on supervised tasks are the metrics used to compare different unsupervised models.",
+        "evidence": "The aim of this set of experiments is to compare the different variants of the model proposed in this paper. Since it is always possible to get lower reconstruction error by copying the inputs, we cannot use input reconstruction error as a measure of how good a model is doing. However, we can use the error in predicting the future as a reasonable measure of how good the model is doing. Besides, we can use the performance on supervised tasks as a proxy for how good the unsupervised model is doing. In this section, we present results from these two analyses.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:206",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "d576034901f7cc12e8eb5b949ba5d3beae3f53473d5bce0cf11503436f758c01",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.9669503511780377,
+            "CONTRADICT": 0.01974092461192305,
+            "NOINFO": 0.013308724210039155
+          },
+          "confidence": 0.9669503511780377,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.42483079168637417,
+            "ACCURATE": 0.5751692083136258
+          },
+          "confidence": 0.5751692083136258,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9347124099731445
+        },
+        "flags": [
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 278,
+              "end_utf16": 388,
+              "text": "However, we can use the error in predicting the future as a reasonable measure of how good the model is doing.",
+              "target_probability_drop": 0.41688140099330817
+            },
+            {
+              "start_utf16": 389,
+              "end_utf16": 501,
+              "text": "Besides, we can use the performance on supervised tasks as a proxy for how good the unsupervised model is doing.",
+              "target_probability_drop": 0.2810962236810456
+            },
+            {
+              "start_utf16": 502,
+              "end_utf16": 562,
+              "text": "In this section, we present results from these two analyses.",
+              "target_probability_drop": 0.03509935730840952
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 278,
+              "end_utf16": 388,
+              "text": "However, we can use the error in predicting the future as a reasonable measure of how good the model is doing.",
+              "target_probability_drop": 0.2606497681716166,
+              "omitted_probabilities": [
+                0.6854805598579908,
+                0.3145194401420092
+              ]
+            },
+            {
+              "start_utf16": 389,
+              "end_utf16": 501,
+              "text": "Besides, we can use the performance on supervised tasks as a proxy for how good the unsupervised model is doing.",
+              "target_probability_drop": 0.21223809304852953,
+              "omitted_probabilities": [
+                0.6370688847349038,
+                0.3629311152650963
+              ]
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 108,
+              "text": "The aim of this set of experiments is to compare the different variants of the model proposed in this paper.",
+              "target_probability_drop": 0.12906142275479082,
+              "omitted_probabilities": [
+                0.5538922144411649,
+                0.446107785558835
+              ]
+            }
+          ],
+          "source_fragment_count": 5,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 108,
+              "text": "The aim of this set of experiments is to compare the different variants of the model proposed in this paper.",
+              "target_probability_drop": 0.12906142275479082,
+              "omitted_probabilities": [
+                0.5538922144411649,
+                0.446107785558835
+              ]
+            },
+            {
+              "start_utf16": 109,
+              "end_utf16": 277,
+              "text": "Since it is always possible to get lower reconstruction error by copying the inputs, we cannot use input reconstruction error as a measure of how good a model is doing.",
+              "target_probability_drop": 0.12906142275479082,
+              "omitted_probabilities": [
+                0.5538922144411649,
+                0.446107785558835
+              ]
+            },
+            {
+              "start_utf16": 278,
+              "end_utf16": 388,
+              "text": "However, we can use the error in predicting the future as a reasonable measure of how good the model is doing.",
+              "target_probability_drop": 0.2606497681716166,
+              "omitted_probabilities": [
+                0.6854805598579908,
+                0.3145194401420092
+              ]
+            },
+            {
+              "start_utf16": 389,
+              "end_utf16": 501,
+              "text": "Besides, we can use the performance on supervised tasks as a proxy for how good the unsupervised model is doing.",
+              "target_probability_drop": 0.21223809304852953,
+              "omitted_probabilities": [
+                0.6370688847349038,
+                0.3629311152650963
+              ]
+            },
+            {
+              "start_utf16": 502,
+              "end_utf16": 562,
+              "text": "In this section, we present results from these two analyses.",
+              "target_probability_drop": 0.02127699387246096,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            }
+          ],
+          "relation_interventions": 5,
+          "citation_interventions": 5,
+          "interventions": 10
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 306.421,
+          "explanation_ms": 693.503,
+          "relation_total_ms": 636.795,
+          "citation_total_ms": 363.255,
+          "total_ms": 1000.131
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:443",
+      "payload": {
+        "request_id": "sciciteval:443",
+        "claim": "The role of the non-English data during the pre-training is bad because they are considered as noises.",
+        "evidence": "In this paper, we demonstrate that English pretrained models are exposed to a considerable amount of non-English data during pretraining, particularly in the case of more recent models that are trained on larger corpora derived from web crawls. We also find that this non-English text acts as a significant source of signal for cross-lingual transfer.However, the presence of foreign language data in pretraining corpora is not inherently problematic. Models trained on these datasets perform exceedingly well on their target languages and generalize to other languages much better than expected. Rather, it is important to remember that these models are not performing zero-shot transfer when used in other languages, given the scale and data with which they were pretrained.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:443",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "d1e456be73c3777a79da2af431d74863cf138ac2aeb06ebb726f0cb421101136",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "CONTRADICT",
+          "probabilities": {
+            "SUPPORT": 0.038972742652638864,
+            "CONTRADICT": 0.8382435291795011,
+            "NOINFO": 0.12278372816785992
+          },
+          "confidence": 0.8382435291795011,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "NOT_ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.8654276523411053,
+            "ACCURATE": 0.13457234765889478
+          },
+          "confidence": 0.8654276523411053,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9944478869438171
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 245,
+              "end_utf16": 451,
+              "text": "We also find that this non-English text acts as a significant source of signal for cross-lingual transfer.However, the presence of foreign language data in pretraining corpora is not inherently problematic.",
+              "target_probability_drop": 0.42926079653288307
+            },
+            {
+              "start_utf16": 452,
+              "end_utf16": 596,
+              "text": "Models trained on these datasets perform exceedingly well on their target languages and generalize to other languages much better than expected.",
+              "target_probability_drop": 0.044819632896224704
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 245,
+              "end_utf16": 451,
+              "text": "We also find that this non-English text acts as a significant source of signal for cross-lingual transfer.However, the presence of foreign language data in pretraining corpora is not inherently problematic.",
+              "target_probability_drop": 0.07265188003371292,
+              "omitted_probabilities": [
+                0.7927757723073924,
+                0.20722422769260762
+              ]
+            },
+            {
+              "start_utf16": 452,
+              "end_utf16": 596,
+              "text": "Models trained on these datasets perform exceedingly well on their target languages and generalize to other languages much better than expected.",
+              "target_probability_drop": 0.04564633490928349,
+              "omitted_probabilities": [
+                0.8197813174318218,
+                0.1802186825681782
+              ]
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 244,
+              "text": "In this paper, we demonstrate that English pretrained models are exposed to a considerable amount of non-English data during pretraining, particularly in the case of more recent models that are trained on larger corpora derived from web crawls.",
+              "target_probability_drop": 0.010404062366288103,
+              "omitted_probabilities": [
+                0.8550235899748172,
+                0.14497641002518277
+              ]
+            }
+          ],
+          "source_fragment_count": 4,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 244,
+              "text": "In this paper, we demonstrate that English pretrained models are exposed to a considerable amount of non-English data during pretraining, particularly in the case of more recent models that are trained on larger corpora derived from web crawls.",
+              "target_probability_drop": 0.010404062366288103,
+              "omitted_probabilities": [
+                0.8550235899748172,
+                0.14497641002518277
+              ]
+            },
+            {
+              "start_utf16": 245,
+              "end_utf16": 451,
+              "text": "We also find that this non-English text acts as a significant source of signal for cross-lingual transfer.However, the presence of foreign language data in pretraining corpora is not inherently problematic.",
+              "target_probability_drop": 0.07265188003371292,
+              "omitted_probabilities": [
+                0.7927757723073924,
+                0.20722422769260762
+              ]
+            },
+            {
+              "start_utf16": 452,
+              "end_utf16": 596,
+              "text": "Models trained on these datasets perform exceedingly well on their target languages and generalize to other languages much better than expected.",
+              "target_probability_drop": 0.04564633490928349,
+              "omitted_probabilities": [
+                0.8197813174318218,
+                0.1802186825681782
+              ]
+            },
+            {
+              "start_utf16": 597,
+              "end_utf16": 776,
+              "text": "Rather, it is important to remember that these models are not performing zero-shot transfer when used in other languages, given the scale and data with which they were pretrained.",
+              "target_probability_drop": 0.0051209194119368195,
+              "omitted_probabilities": [
+                0.8603067329291685,
+                0.13969326707083146
+              ]
+            }
+          ],
+          "relation_interventions": 4,
+          "citation_interventions": 4,
+          "interventions": 8
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 189.269,
+          "explanation_ms": 284.742,
+          "relation_total_ms": 203.849,
+          "citation_total_ms": 270.271,
+          "total_ms": 474.19
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:463",
+      "payload": {
+        "request_id": "sciciteval:463",
+        "claim": "Although early-stage detection of hair and scalp-related diseases is the key to the treatment process, hair loss and scalp diseases can often go undetected due to a lack of awareness and a lengthy diagnosis test.   An AI-based application might pave the way to facilitate early disease detection.  Disease detection using device learning approaches is gaining popularity in health informatics.  Therefore, AI-based approach for fast detection is a good way to make people go for the early diagnosis of the hair diseases.",
+        "evidence": "Some scalp infections may be treatable if diagnosed early. Some but not all diseases may go on their own. Only an expert physician can detect the illness by visual observation. In some cases, early disease detection is beneficial for dermatologists to initiate the treatment. An early scalp inspection includes a dermatoscopic examination of the scalp for inflammation, itching, localized lesion, dandruff, follicular flakes, louse eggs (nits), and a scalp biopsy. Besides visual observation, the patient can undergo blood and hormone tests to detect the exact disease. Unfortunately, most hair and scalp diseases are diagnosed in advanced stages, which complicate the treatment options. All these factors lengthen the diagnosis and treatment process. Therefore, researchers are putting more effort into developing different mechanisms for the early detection of hair and scalp diseases.Disease detection using machine learning approaches is gaining popularity in health informatics. Many skin and scalp-related diseases can be detected using images of infected regions within a few seconds. In one study by Choudhary et al. [18], a framework is developed to differentiate alopecia areata from healthy hair. They obtained 200 healthy hair images from the figaro1K dataset and 68 alopecia areata hair images from DermNet. After a series of enhancement and segmentation, three key features wereAlthough early-stage detection of hair and scalp-related diseases is the key to the treatment process, hair loss and scalp diseases can often go undetected due to a lack of awareness and a lengthy diagnosis test. An AI-based application might pave the way to facilitate early disease detection. In this study, we developed a machine learning model to accurately predict three hair and scalp-related diseases: alopecia, folliculitis, and psoriasis by feeding 150 preprocessed image data into a 2-D convolutional neural network model. After using 70% of the data to train the model, we analyzed remaining 30% of images for testing our model. After subsequent training, the model gave an overall 96.2% training accuracy on the training data and 91.1% validation accuracy for the test data, with a high precision and recall scores for each disease type. We have also provided our dataset with this study. Our proposed system would assist dermatologists and patients with a better understanding of disease classification and initiating early treatment options for the three most frequently occurred hair and scalp diseases.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:463",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "c0fc4cbc54b8b101a7ab1540438999a03b36f6aae79fbb631b3850c7e6eb156c",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.7452904219809054,
+            "CONTRADICT": 0.05477352901864763,
+            "NOINFO": 0.19993604900044698
+          },
+          "confidence": 0.7452904219809054,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.32392492544987844,
+            "ACCURATE": 0.6760750745501216
+          },
+          "confidence": 0.6760750745501216,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.942656397819519
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 752,
+              "end_utf16": 983,
+              "text": "Therefore, researchers are putting more effort into developing different mechanisms for the early detection of hair and scalp diseases.Disease detection using machine learning approaches is gaining popularity in health informatics.",
+              "target_probability_drop": 0.06156584579168889
+            },
+            {
+              "start_utf16": 1321,
+              "end_utf16": 1604,
+              "text": "After a series of enhancement and segmentation, three key features wereAlthough early-stage detection of hair and scalp-related diseases is the key to the treatment process, hair loss and scalp diseases can often go undetected due to a lack of awareness and a lengthy diagnosis test.",
+              "target_probability_drop": 0.03652529730310061
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 58,
+              "text": "Some scalp infections may be treatable if diagnosed early.",
+              "target_probability_drop": 0.033639761782552124
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 570,
+              "end_utf16": 983,
+              "text": "Unfortunately, most hair and scalp diseases are diagnosed in advanced stages, which complicate the treatment options. All these factors lengthen the diagnosis and treatment process. Therefore, researchers are putting more effort into developing different mechanisms for the early detection of hair and scalp diseases.Disease detection using machine learning approaches is gaining popularity in health informatics.",
+              "target_probability_drop": 0.03900618981521753,
+              "omitted_probabilities": [
+                0.36293111526509586,
+                0.6370688847349041
+              ]
+            },
+            {
+              "start_utf16": 984,
+              "end_utf16": 1207,
+              "text": "Many skin and scalp-related diseases can be detected using images of infected regions within a few seconds. In one study by Choudhary et al. [18], a framework is developed to differentiate alopecia areata from healthy hair.",
+              "target_probability_drop": 0.0290594520260834,
+              "omitted_probabilities": [
+                0.3529843774759618,
+                0.6470156225240382
+              ]
+            }
+          ],
+          "source_fragment_count": 19,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 176,
+              "text": "Some scalp infections may be treatable if diagnosed early. Some but not all diseases may go on their own. Only an expert physician can detect the illness by visual observation.",
+              "target_probability_drop": -0.01866118292537533,
+              "omitted_probabilities": [
+                0.305263742524503,
+                0.6947362574754969
+              ]
+            },
+            {
+              "start_utf16": 177,
+              "end_utf16": 569,
+              "text": "In some cases, early disease detection is beneficial for dermatologists to initiate the treatment. An early scalp inspection includes a dermatoscopic examination of the scalp for inflammation, itching, localized lesion, dandruff, follicular flakes, louse eggs (nits), and a scalp biopsy. Besides visual observation, the patient can undergo blood and hormone tests to detect the exact disease.",
+              "target_probability_drop": -0.01866118292537533,
+              "omitted_probabilities": [
+                0.305263742524503,
+                0.6947362574754969
+              ]
+            },
+            {
+              "start_utf16": 570,
+              "end_utf16": 983,
+              "text": "Unfortunately, most hair and scalp diseases are diagnosed in advanced stages, which complicate the treatment options. All these factors lengthen the diagnosis and treatment process. Therefore, researchers are putting more effort into developing different mechanisms for the early detection of hair and scalp diseases.Disease detection using machine learning approaches is gaining popularity in health informatics.",
+              "target_probability_drop": 0.03900618981521753,
+              "omitted_probabilities": [
+                0.36293111526509586,
+                0.6370688847349041
+              ]
+            },
+            {
+              "start_utf16": 984,
+              "end_utf16": 1207,
+              "text": "Many skin and scalp-related diseases can be detected using images of infected regions within a few seconds. In one study by Choudhary et al. [18], a framework is developed to differentiate alopecia areata from healthy hair.",
+              "target_probability_drop": 0.0290594520260834,
+              "omitted_probabilities": [
+                0.3529843774759618,
+                0.6470156225240382
+              ]
+            },
+            {
+              "start_utf16": 1208,
+              "end_utf16": 1604,
+              "text": "They obtained 200 healthy hair images from the figaro1K dataset and 68 alopecia areata hair images from DermNet. After a series of enhancement and segmentation, three key features wereAlthough early-stage detection of hair and scalp-related diseases is the key to the treatment process, hair loss and scalp diseases can often go undetected due to a lack of awareness and a lengthy diagnosis test.",
+              "target_probability_drop": -0.01866118292537533,
+              "omitted_probabilities": [
+                0.305263742524503,
+                0.6947362574754969
+              ]
+            },
+            {
+              "start_utf16": 1605,
+              "end_utf16": 1924,
+              "text": "An AI-based application might pave the way to facilitate early disease detection. In this study, we developed a machine learning model to accurately predict three hair and scalp-related diseases: alopecia, folliculitis, and psoriasis by feeding 150 preprocessed image data into a 2-D convolutional neural network model.",
+              "target_probability_drop": -0.01866118292537533,
+              "omitted_probabilities": [
+                0.305263742524503,
+                0.6947362574754969
+              ]
+            },
+            {
+              "start_utf16": 1925,
+              "end_utf16": 2241,
+              "text": "After using 70% of the data to train the model, we analyzed remaining 30% of images for testing our model. After subsequent training, the model gave an overall 96.2% training accuracy on the training data and 91.1% validation accuracy for the test data, with a high precision and recall scores for each disease type.",
+              "target_probability_drop": -0.01866118292537533,
+              "omitted_probabilities": [
+                0.305263742524503,
+                0.6947362574754969
+              ]
+            },
+            {
+              "start_utf16": 2242,
+              "end_utf16": 2510,
+              "text": "We have also provided our dataset with this study. Our proposed system would assist dermatologists and patients with a better understanding of disease classification and initiating early treatment options for the three most frequently occurred hair and scalp diseases.",
+              "target_probability_drop": -0.009405485307869221,
+              "omitted_probabilities": [
+                0.3145194401420092,
+                0.6854805598579908
+              ]
+            }
+          ],
+          "relation_interventions": 19,
+          "citation_interventions": 8,
+          "interventions": 27
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 200.444,
+          "explanation_ms": 1073.628,
+          "relation_total_ms": 742.96,
+          "citation_total_ms": 531.345,
+          "total_ms": 1275.149
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:489",
+      "payload": {
+        "request_id": "sciciteval:489",
+        "claim": "The method for exploring the effect of melody awareness can be one that deeply investigates how the awareness of the melody can affect the unexpectedness of the controlled chords and how this unexpectedness affects the perceived complexity and preference of the musical rhythm.",
+        "evidence": "When the melody is unaware, BLSTM and rVTHarm obtain signi\ufb01cantly lower Preference scores than when the melody is aware ( p < 0 . 001). We further compute Pearson\u2019s correlation coef\ufb01cient of U with C or P scores, as shown in Table 6. As a result, rVTHarm reveals the most nega- tive correlation of U with both C and P scores when the melody is aware. This indicates that 1) controlled chords are more unexpected and unpleasant with a familiar melody, and 2) some factors other than complexity seem to cause an increased unexpectedness in rVTHarm. However, the mean preference score of rVTHarm signi\ufb01cantly increases with melody awareness. This implies that the familiarity of the melody may strongly compensate for the high unexpect- edness of rVTHarm. This tendency needs further investi- gation to improve the robustness of controllable melody harmonization.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:489",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "41e3b82074dcf7b5ce369103c7e362492c9e82617d4ea5ebee65053688577809",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.505875582232763,
+            "CONTRADICT": 0.05620096337930393,
+            "NOINFO": 0.4379234543879332
+          },
+          "confidence": 0.505875582232763,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.43543956612714957,
+            "ACCURATE": 0.5645604338728504
+          },
+          "confidence": 0.5645604338728504,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9021762609481812
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 351,
+              "end_utf16": 546,
+              "text": "This indicates that 1) controlled chords are more unexpected and unpleasant with a familiar melody, and 2) some factors other than complexity seem to cause an increased unexpectedness in rVTHarm.",
+              "target_probability_drop": 0.2834592813044832
+            },
+            {
+              "start_utf16": 753,
+              "end_utf16": 860,
+              "text": "This tendency needs further investi- gation to improve the robustness of controllable melody harmonization.",
+              "target_probability_drop": 0.15404819797524189
+            },
+            {
+              "start_utf16": 136,
+              "end_utf16": 233,
+              "text": "We further compute Pearson\u2019s correlation coef\ufb01cient of U with C or P scores, as shown in Table 6.",
+              "target_probability_drop": 0.13062676172262455
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 547,
+              "end_utf16": 638,
+              "text": "However, the mean preference score of rVTHarm signi\ufb01cantly increases with melody awareness.",
+              "target_probability_drop": 0.05374164701529771,
+              "omitted_probabilities": [
+                0.4891812131424473,
+                0.5108187868575527
+              ]
+            },
+            {
+              "start_utf16": 753,
+              "end_utf16": 860,
+              "text": "This tendency needs further investi- gation to improve the robustness of controllable melody harmonization.",
+              "target_probability_drop": 0.021386315890821184,
+              "omitted_probabilities": [
+                0.45682588201797075,
+                0.5431741179820292
+              ]
+            },
+            {
+              "start_utf16": 351,
+              "end_utf16": 546,
+              "text": "This indicates that 1) controlled chords are more unexpected and unpleasant with a familiar melody, and 2) some factors other than complexity seem to cause an increased unexpectedness in rVTHarm.",
+              "target_probability_drop": 0.02138631589082074,
+              "omitted_probabilities": [
+                0.4568258820179703,
+                0.5431741179820296
+              ]
+            }
+          ],
+          "source_fragment_count": 7,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 135,
+              "text": "When the melody is unaware, BLSTM and rVTHarm obtain signi\ufb01cantly lower Preference scores than when the melody is aware ( p < 0 . 001).",
+              "target_probability_drop": -0.06244300729314778,
+              "omitted_probabilities": [
+                0.3729965588340019,
+                0.6270034411659982
+              ]
+            },
+            {
+              "start_utf16": 136,
+              "end_utf16": 233,
+              "text": "We further compute Pearson\u2019s correlation coef\ufb01cient of U with C or P scores, as shown in Table 6.",
+              "target_probability_drop": 4.440892098500626e-16,
+              "omitted_probabilities": [
+                0.43543956612715,
+                0.5645604338728499
+              ]
+            },
+            {
+              "start_utf16": 234,
+              "end_utf16": 350,
+              "text": "As a result, rVTHarm reveals the most nega- tive correlation of U with both C and P scores when the melody is aware.",
+              "target_probability_drop": 0.0106682194316855,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            },
+            {
+              "start_utf16": 351,
+              "end_utf16": 546,
+              "text": "This indicates that 1) controlled chords are more unexpected and unpleasant with a familiar melody, and 2) some factors other than complexity seem to cause an increased unexpectedness in rVTHarm.",
+              "target_probability_drop": 0.02138631589082074,
+              "omitted_probabilities": [
+                0.4568258820179703,
+                0.5431741179820296
+              ]
+            },
+            {
+              "start_utf16": 547,
+              "end_utf16": 638,
+              "text": "However, the mean preference score of rVTHarm signi\ufb01cantly increases with melody awareness.",
+              "target_probability_drop": 0.05374164701529771,
+              "omitted_probabilities": [
+                0.4891812131424473,
+                0.5108187868575527
+              ]
+            },
+            {
+              "start_utf16": 639,
+              "end_utf16": 752,
+              "text": "This implies that the familiarity of the melody may strongly compensate for the high unexpect- edness of rVTHarm.",
+              "target_probability_drop": 0.0,
+              "omitted_probabilities": [
+                0.43543956612714957,
+                0.5645604338728504
+              ]
+            },
+            {
+              "start_utf16": 753,
+              "end_utf16": 860,
+              "text": "This tendency needs further investi- gation to improve the robustness of controllable melody harmonization.",
+              "target_probability_drop": 0.021386315890821184,
+              "omitted_probabilities": [
+                0.45682588201797075,
+                0.5431741179820292
+              ]
+            }
+          ],
+          "relation_interventions": 7,
+          "citation_interventions": 7,
+          "interventions": 14
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 190.321,
+          "explanation_ms": 449.697,
+          "relation_total_ms": 215.223,
+          "citation_total_ms": 424.943,
+          "total_ms": 640.293
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:174",
+      "payload": {
+        "request_id": "sciciteval:174",
+        "claim": "Since LSTM based encoder/decoder method successfully worked for real time sequential nature application, it is a good method.",
+        "evidence": "Understanding temporal sequences is important for solving many problems in theAI-set. Recently, recurrent neural networks using the Long Short Term Memory(LSTM) architecture (Hochreiter & Schmidhuber, 1997) have been used successfully to perform various supervisedsequence learning tasks, such as speech recognition (Graves & Jaitly, 2014), machinetranslation (Sutskever et\u00a0al., 2014; Cho et\u00a0al., 2014), and caption generation for images(Vinyals et\u00a0al., 2014). They have also been applied on videos for recognizingactions and generating natural language descriptions (Donahue et\u00a0al., 2014). Ageneral sequence to sequence learning framework was described by Sutskever et\u00a0al. (2014)in which a recurrent network is used to encode a sequence into a fixed lengthrepresentation, and then another recurrent network is used to decode a sequenceout of that representation. In this work, we apply and extend this framework tolearn representations of sequences of images. We choose to work in theunsupervised setting where we only have access to a dataset of unlabelledvideos.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:174",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "3cab86fd0363646b5f3fa56540f508c17c118b22aca67f4f04475a7d696f0719",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.8282996313946425,
+            "CONTRADICT": 0.008758256185775474,
+            "NOINFO": 0.162942112419582
+          },
+          "confidence": 0.8282996313946425,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "NOT_ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.5216274480770594,
+            "ACCURATE": 0.4783725519229406
+          },
+          "confidence": 0.5216274480770594,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.945249080657959
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 86,
+              "end_utf16": 460,
+              "text": "Recently, recurrent neural networks using the Long Short Term Memory(LSTM) architecture (Hochreiter & Schmidhuber, 1997) have been used successfully to perform various supervisedsequence learning tasks, such as speech recognition (Graves & Jaitly, 2014), machinetranslation (Sutskever et\u00a0al., 2014; Cho et\u00a0al., 2014), and caption generation for images(Vinyals et\u00a0al., 2014).",
+              "target_probability_drop": 0.44122976621923626
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 85,
+              "text": "Understanding temporal sequences is important for solving many problems in theAI-set.",
+              "target_probability_drop": 0.0860926594143927
+            },
+            {
+              "start_utf16": 591,
+              "end_utf16": 863,
+              "text": "Ageneral sequence to sequence learning framework was described by Sutskever et\u00a0al. (2014)in which a recurrent network is used to encode a sequence into a fixed lengthrepresentation, and then another recurrent network is used to decode a sequenceout of that representation.",
+              "target_probability_drop": 0.08160694937583879
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 961,
+              "end_utf16": 1065,
+              "text": "We choose to work in theunsupervised setting where we only have access to a dataset of unlabelledvideos.",
+              "target_probability_drop": 0.0755196625182244,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            },
+            {
+              "start_utf16": 591,
+              "end_utf16": 863,
+              "text": "Ageneral sequence to sequence learning framework was described by Sutskever et\u00a0al. (2014)in which a recurrent network is used to encode a sequence into a fixed lengthrepresentation, and then another recurrent network is used to decode a sequenceout of that representation.",
+              "target_probability_drop": 0.054043343969681246,
+              "omitted_probabilities": [
+                0.46758410410737816,
+                0.5324158958926217
+              ]
+            }
+          ],
+          "source_fragment_count": 6,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 85,
+              "text": "Understanding temporal sequences is important for solving many problems in theAI-set.",
+              "target_probability_drop": -0.010788447815562874,
+              "omitted_probabilities": [
+                0.5324158958926223,
+                0.4675841041073778
+              ]
+            },
+            {
+              "start_utf16": 86,
+              "end_utf16": 460,
+              "text": "Recently, recurrent neural networks using the Long Short Term Memory(LSTM) architecture (Hochreiter & Schmidhuber, 1997) have been used successfully to perform various supervisedsequence learning tasks, such as speech recognition (Graves & Jaitly, 2014), machinetranslation (Sutskever et\u00a0al., 2014; Cho et\u00a0al., 2014), and caption generation for images(Vinyals et\u00a0al., 2014).",
+              "target_probability_drop": -0.06408173866042366,
+              "omitted_probabilities": [
+                0.5857091867374831,
+                0.414290813262517
+              ]
+            },
+            {
+              "start_utf16": 461,
+              "end_utf16": 590,
+              "text": "They have also been applied on videos for recognizingactions and generating natural language descriptions (Donahue et\u00a0al., 2014).",
+              "target_probability_drop": -4.440892098500626e-16,
+              "omitted_probabilities": [
+                0.5216274480770599,
+                0.47837255192294015
+              ]
+            },
+            {
+              "start_utf16": 591,
+              "end_utf16": 863,
+              "text": "Ageneral sequence to sequence learning framework was described by Sutskever et\u00a0al. (2014)in which a recurrent network is used to encode a sequence into a fixed lengthrepresentation, and then another recurrent network is used to decode a sequenceout of that representation.",
+              "target_probability_drop": 0.054043343969681246,
+              "omitted_probabilities": [
+                0.46758410410737816,
+                0.5324158958926217
+              ]
+            },
+            {
+              "start_utf16": 864,
+              "end_utf16": 960,
+              "text": "In this work, we apply and extend this framework tolearn representations of sequences of images.",
+              "target_probability_drop": -0.042932985795790524,
+              "omitted_probabilities": [
+                0.5645604338728499,
+                0.43543956612715
+              ]
+            },
+            {
+              "start_utf16": 961,
+              "end_utf16": 1065,
+              "text": "We choose to work in theunsupervised setting where we only have access to a dataset of unlabelledvideos.",
+              "target_probability_drop": 0.0755196625182244,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            }
+          ],
+          "relation_interventions": 6,
+          "citation_interventions": 6,
+          "interventions": 12
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 187.092,
+          "explanation_ms": 372.387,
+          "relation_total_ms": 208.538,
+          "citation_total_ms": 351.075,
+          "total_ms": 559.719
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:508",
+      "payload": {
+        "request_id": "sciciteval:508",
+        "claim": "There were great succeed in computer vision and speech tasks.  However, this learning setup does not cover many aspects where learning is nonetheless possible and desirable.",
+        "evidence": "Supervised end-to-end learning has been extremely successful in computer vision, speech, or machine translation tasks,thanks to improvements in optimization technology, larger datasets and streamlined designs of deep convolutional or recurrent architectures. Despite these successes, this learning setup does not cover many aspects where learning is nonetheless possible and desirable.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:508",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "af03330689a71d4d26fb98057ef07c32bd822860525ce6e8f372668aa8441608",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.9861375488970242,
+            "CONTRADICT": 0.007683657647445363,
+            "NOINFO": 0.0061787934555301805
+          },
+          "confidence": 0.9861375488970242,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.3729965588340019,
+            "ACCURATE": 0.6270034411659982
+          },
+          "confidence": 0.6270034411659982,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9603103995323181
+        },
+        "flags": [
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 259,
+              "end_utf16": 385,
+              "text": "Despite these successes, this learning setup does not cover many aspects where learning is nonetheless possible and desirable.",
+              "target_probability_drop": 0.6962244545072704
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 258,
+              "text": "Supervised end-to-end learning has been extremely successful in computer vision, speech, or machine translation tasks,thanks to improvements in optimization technology, larger datasets and streamlined designs of deep convolutional or recurrent architectures.",
+              "target_probability_drop": 0.42086967834765576
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 259,
+              "end_utf16": 385,
+              "text": "Despite these successes, this learning setup does not cover many aspects where learning is nonetheless possible and desirable.",
+              "target_probability_drop": 0.04129425442851509,
+              "omitted_probabilities": [
+                0.414290813262517,
+                0.5857091867374831
+              ]
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 258,
+              "text": "Supervised end-to-end learning has been extremely successful in computer vision, speech, or machine translation tasks,thanks to improvements in optimization technology, larger datasets and streamlined designs of deep convolutional or recurrent architectures.",
+              "target_probability_drop": 0.010176696244564853,
+              "omitted_probabilities": [
+                0.38317325507856675,
+                0.6168267449214333
+              ]
+            }
+          ],
+          "source_fragment_count": 2,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 258,
+              "text": "Supervised end-to-end learning has been extremely successful in computer vision, speech, or machine translation tasks,thanks to improvements in optimization technology, larger datasets and streamlined designs of deep convolutional or recurrent architectures.",
+              "target_probability_drop": 0.010176696244564853,
+              "omitted_probabilities": [
+                0.38317325507856675,
+                0.6168267449214333
+              ]
+            },
+            {
+              "start_utf16": 259,
+              "end_utf16": 385,
+              "text": "Despite these successes, this learning setup does not cover many aspects where learning is nonetheless possible and desirable.",
+              "target_probability_drop": 0.04129425442851509,
+              "omitted_probabilities": [
+                0.414290813262517,
+                0.5857091867374831
+              ]
+            }
+          ],
+          "relation_interventions": 2,
+          "citation_interventions": 2,
+          "interventions": 4
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 188.04,
+          "explanation_ms": 192.044,
+          "relation_total_ms": 196.032,
+          "citation_total_ms": 184.127,
+          "total_ms": 380.198
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:204",
+      "payload": {
+        "request_id": "sciciteval:204",
+        "claim": "Evaluation criteria are measure on RGB data (single or multiple frames) and flow features.",
+        "evidence": "Finally, we compare our models to the state-of-the-art action recognition results. The performance is summarized in Table\u00a04. The table isdivided into three sets. The first set compares models that use only RGB data (single or multiple frames). The second set compares models that use explicitly computed flow features only. Models in the third set use both.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:204",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "0c44e089e345fb5bb53a99ec4fc5e6815a3bf56fa37b5e3d60375a5a4115a6a5",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.8791751606237,
+            "CONTRADICT": 0.06987127265120885,
+            "NOINFO": 0.050953566725091076
+          },
+          "confidence": 0.8791751606237,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.24502405919120399,
+            "ACCURATE": 0.754975940808796
+          },
+          "confidence": 0.754975940808796,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9653311967849731
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 244,
+              "end_utf16": 323,
+              "text": "The second set compares models that use explicitly computed flow features only.",
+              "target_probability_drop": 0.5329106908599213
+            },
+            {
+              "start_utf16": 162,
+              "end_utf16": 243,
+              "text": "The first set compares models that use only RGB data (single or multiple frames).",
+              "target_probability_drop": 0.41107498117595737
+            },
+            {
+              "start_utf16": 324,
+              "end_utf16": 357,
+              "text": "Models in the third set use both.",
+              "target_probability_drop": 0.12823061697087101
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 162,
+              "end_utf16": 243,
+              "text": "The first set compares models that use only RGB data (single or multiple frames).",
+              "target_probability_drop": 0.21180182282676685,
+              "omitted_probabilities": [
+                0.45682588201797075,
+                0.5431741179820292
+              ]
+            },
+            {
+              "start_utf16": 244,
+              "end_utf16": 323,
+              "text": "The second set compares models that use explicitly computed flow features only.",
+              "target_probability_drop": 0.0248062335156235,
+              "omitted_probabilities": [
+                0.2698302927068274,
+                0.7301697072931725
+              ]
+            },
+            {
+              "start_utf16": 125,
+              "end_utf16": 161,
+              "text": "The table isdivided into three sets.",
+              "target_probability_drop": 0.016364169750083035,
+              "omitted_probabilities": [
+                0.261388228941287,
+                0.738611771058713
+              ]
+            }
+          ],
+          "source_fragment_count": 6,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 82,
+              "text": "Finally, we compare our models to the state-of-the-art action recognition results.",
+              "target_probability_drop": -0.05166079319111894,
+              "omitted_probabilities": [
+                0.19336326600008508,
+                0.806636733999915
+              ]
+            },
+            {
+              "start_utf16": 83,
+              "end_utf16": 124,
+              "text": "The performance is summarized in Table\u00a04.",
+              "target_probability_drop": -0.007917983374990278,
+              "omitted_probabilities": [
+                0.23710607581621365,
+                0.7628939241837863
+              ]
+            },
+            {
+              "start_utf16": 125,
+              "end_utf16": 161,
+              "text": "The table isdivided into three sets.",
+              "target_probability_drop": 0.016364169750083035,
+              "omitted_probabilities": [
+                0.261388228941287,
+                0.738611771058713
+              ]
+            },
+            {
+              "start_utf16": 162,
+              "end_utf16": 243,
+              "text": "The first set compares models that use only RGB data (single or multiple frames).",
+              "target_probability_drop": 0.21180182282676685,
+              "omitted_probabilities": [
+                0.45682588201797075,
+                0.5431741179820292
+              ]
+            },
+            {
+              "start_utf16": 244,
+              "end_utf16": 323,
+              "text": "The second set compares models that use explicitly computed flow features only.",
+              "target_probability_drop": 0.0248062335156235,
+              "omitted_probabilities": [
+                0.2698302927068274,
+                0.7301697072931725
+              ]
+            },
+            {
+              "start_utf16": 324,
+              "end_utf16": 357,
+              "text": "Models in the third set use both.",
+              "target_probability_drop": 0.016364169750083035,
+              "omitted_probabilities": [
+                0.261388228941287,
+                0.738611771058713
+              ]
+            }
+          ],
+          "relation_interventions": 6,
+          "citation_interventions": 6,
+          "interventions": 12
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 184.055,
+          "explanation_ms": 358.586,
+          "relation_total_ms": 200.351,
+          "citation_total_ms": 342.414,
+          "total_ms": 542.848
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:570",
+      "payload": {
+        "request_id": "sciciteval:570",
+        "claim": "There are two most widely adopted limitations of GNNs : over-smoothing and over-squashing. Over-smoothing is a phenomenon that indicates representations of GNNs get similar to each others as the number of layers increases. Over-squashing is a difficulty of node representations to contain messages that come from distant neighbors.",
+        "evidence": "While many different message-passing strategies have been proposed, some critical limitations have been uncovered in this class of GNNs. These include the limited expressiveness of GNNs\u00a0(Xu et\u00a0al., 2019; Morris et\u00a0al., 2019), as well as known problems such as over-smoothing\u00a0(Li et\u00a0al., 2018, 2019; Chen et\u00a0al., 2020; Oono & Suzuki, 2020) and over-squashing\u00a0(Alon & Yahav, 2021).Over-smoothing manifests as all node representations converging to a constant after sufficiently many layers, while over-squashing occurs when messages from distant nodes are not effectively propagated through certain \u201cbottlenecks\u201d in a graph, since too many messages get compressed into a single fixed-length vector. Designing new architectures beyond neighborhood aggregation is thus essential to solve these problems.Message passing graph neural networks have recently been one of the leading methods for graph representation learning. An early seminal example is the GCN\u00a0(Kipf & Welling, 2017), which was based on performing convolutions on the graph. Gilmer et\u00a0al. (2017) reformulated the early GNNs into a framework of message passing GNNs, which has since then become the predominant framework of GNNs in use today, with extensive examples (Hamilton et\u00a0al., 2017; Xu et\u00a0al., 2019; Corso et\u00a0al., 2020; Hu et\u00a0al., 2020b; Veli\u010dkovi\u0107 et\u00a0al., 2018; Li et\u00a0al., 2020a; Yang et\u00a0al., 2022). However, as mentioned above, they suffer from problems of limited expressiveness, over-smoothing, and over-squashing.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:570",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "5f868156f5b04827e52949104d9cc76f91fd6c72da61f7d7b80db2e0d87a968a",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.79848462214146,
+            "CONTRADICT": 0.02394884472349404,
+            "NOINFO": 0.17756653313504592
+          },
+          "confidence": 0.79848462214146,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.41429081326251654,
+            "ACCURATE": 0.5857091867374834
+          },
+          "confidence": 0.5857091867374834,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.886201024055481
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 137,
+              "end_utf16": 696,
+              "text": "These include the limited expressiveness of GNNs\u00a0(Xu et\u00a0al., 2019; Morris et\u00a0al., 2019), as well as known problems such as over-smoothing\u00a0(Li et\u00a0al., 2018, 2019; Chen et\u00a0al., 2020; Oono & Suzuki, 2020) and over-squashing\u00a0(Alon & Yahav, 2021).Over-smoothing manifests as all node representations converging to a constant after sufficiently many layers, while over-squashing occurs when messages from distant nodes are not effectively propagated through certain \u201cbottlenecks\u201d in a graph, since too many messages get compressed into a single fixed-length vector.",
+              "target_probability_drop": 0.46033324550289717
+            },
+            {
+              "start_utf16": 1368,
+              "end_utf16": 1485,
+              "text": "However, as mentioned above, they suffer from problems of limited expressiveness, over-smoothing, and over-squashing.",
+              "target_probability_drop": 0.041592877131217065
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 918,
+              "end_utf16": 1034,
+              "text": "An early seminal example is the GCN\u00a0(Kipf & Welling, 2017), which was based on performing convolutions on the graph.",
+              "target_probability_drop": 0.09652797359503651,
+              "omitted_probabilities": [
+                0.5108187868575531,
+                0.4891812131424469
+              ]
+            },
+            {
+              "start_utf16": 1368,
+              "end_utf16": 1485,
+              "text": "However, as mentioned above, they suffer from problems of limited expressiveness, over-smoothing, and over-squashing.",
+              "target_probability_drop": 0.031816972296318524,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            },
+            {
+              "start_utf16": 1035,
+              "end_utf16": 1367,
+              "text": "Gilmer et\u00a0al. (2017) reformulated the early GNNs into a framework of message passing GNNs, which has since then become the predominant framework of GNNs in use today, with extensive examples (Hamilton et\u00a0al., 2017; Xu et\u00a0al., 2019; Corso et\u00a0al., 2020; Hu et\u00a0al., 2020b; Veli\u010dkovi\u0107 et\u00a0al., 2018; Li et\u00a0al., 2020a; Yang et\u00a0al., 2022).",
+              "target_probability_drop": 0.01053997842385801,
+              "omitted_probabilities": [
+                0.4248307916863746,
+                0.5751692083136254
+              ]
+            }
+          ],
+          "source_fragment_count": 6,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 136,
+              "text": "While many different message-passing strategies have been proposed, some critical limitations have been uncovered in this class of GNNs.",
+              "target_probability_drop": -0.05135969799742035,
+              "omitted_probabilities": [
+                0.3629311152650963,
+                0.6370688847349038
+              ]
+            },
+            {
+              "start_utf16": 137,
+              "end_utf16": 696,
+              "text": "These include the limited expressiveness of GNNs\u00a0(Xu et\u00a0al., 2019; Morris et\u00a0al., 2019), as well as known problems such as over-smoothing\u00a0(Li et\u00a0al., 2018, 2019; Chen et\u00a0al., 2020; Oono & Suzuki, 2020) and over-squashing\u00a0(Alon & Yahav, 2021).Over-smoothing manifests as all node representations converging to a constant after sufficiently many layers, while over-squashing occurs when messages from distant nodes are not effectively propagated through certain \u201cbottlenecks\u201d in a graph, since too many messages get compressed into a single fixed-length vector.",
+              "target_probability_drop": -0.09977137312050743,
+              "omitted_probabilities": [
+                0.3145194401420092,
+                0.6854805598579908
+              ]
+            },
+            {
+              "start_utf16": 697,
+              "end_utf16": 917,
+              "text": "Designing new architectures beyond neighborhood aggregation is thus essential to solve these problems.Message passing graph neural networks have recently been one of the leading methods for graph representation learning.",
+              "target_probability_drop": -0.010462080156885434,
+              "omitted_probabilities": [
+                0.4038287331056312,
+                0.5961712668943688
+              ]
+            },
+            {
+              "start_utf16": 918,
+              "end_utf16": 1034,
+              "text": "An early seminal example is the GCN\u00a0(Kipf & Welling, 2017), which was based on performing convolutions on the graph.",
+              "target_probability_drop": 0.09652797359503651,
+              "omitted_probabilities": [
+                0.5108187868575531,
+                0.4891812131424469
+              ]
+            },
+            {
+              "start_utf16": 1035,
+              "end_utf16": 1367,
+              "text": "Gilmer et\u00a0al. (2017) reformulated the early GNNs into a framework of message passing GNNs, which has since then become the predominant framework of GNNs in use today, with extensive examples (Hamilton et\u00a0al., 2017; Xu et\u00a0al., 2019; Corso et\u00a0al., 2020; Hu et\u00a0al., 2020b; Veli\u010dkovi\u0107 et\u00a0al., 2018; Li et\u00a0al., 2020a; Yang et\u00a0al., 2022).",
+              "target_probability_drop": 0.01053997842385801,
+              "omitted_probabilities": [
+                0.4248307916863746,
+                0.5751692083136254
+              ]
+            },
+            {
+              "start_utf16": 1368,
+              "end_utf16": 1485,
+              "text": "However, as mentioned above, they suffer from problems of limited expressiveness, over-smoothing, and over-squashing.",
+              "target_probability_drop": 0.031816972296318524,
+              "omitted_probabilities": [
+                0.446107785558835,
+                0.5538922144411649
+              ]
+            }
+          ],
+          "relation_interventions": 6,
+          "citation_interventions": 6,
+          "interventions": 12
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 190.472,
+          "explanation_ms": 394.987,
+          "relation_total_ms": 216.676,
+          "citation_total_ms": 368.944,
+          "total_ms": 585.765
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    },
+    {
+      "public_dataset_pair_id": "sciciteval:182",
+      "payload": {
+        "request_id": "sciciteval:182",
+        "claim": "Since LSTM based auto-encoder models control the learning an identity mapping, it forced learn good features.",
+        "evidence": "Why should this learn good features?The state of the encoder LSTM after the last input has been read is therepresentation of the input video. The decoder LSTM is being asked toreconstruct back the input sequence from this representation. In order to do so,the representation must retain information about the appearance of the objectsand the background as well as the motion contained in the video.However, an important question for any autoencoder-style model is what preventsit from learning an identity mapping and effectively copying the input to theoutput. In that case all the information about the input would still be presentbut the representation will be no better than the input. There are two factorsthat control this behaviour. First, the fact that there are only a fixed numberof hidden units makes it unlikely that the model can learn trivial mappings forarbitrary length input sequences. Second, the same LSTM operation is used to decode the representation recursively. This means that the same dynamics must beapplied on the representation at any stage of decoding. This further preventsthe model from learning an identity mapping.",
+        "explain": true
+      },
+      "response": {
+        "schema_version": "2",
+        "request_id": "sciciteval:182",
+        "model_id": "badya-citation-dual-qwen42e3-v1",
+        "artifact_id": "161eba0509513484700313c27b83d0b5a0574ee5b73e41b47a5099f1219cd1ba",
+        "source_sha256": "d6bb34f05b6ae287caf9b93da17042af9e5a1002895d431bb356c1848a85e95e",
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "relation": {
+          "verdict": "SUPPORT",
+          "probabilities": {
+            "SUPPORT": 0.7255517630632345,
+            "CONTRADICT": 0.1610893760789309,
+            "NOINFO": 0.11335886085783453
+          },
+          "confidence": 0.7255517630632345,
+          "temperature": 1.2186160697633026
+        },
+        "citation_validity": {
+          "verdict": "NOT_ACCURATE",
+          "probabilities": {
+            "NOT_ACCURATE": 0.6665251552230431,
+            "ACCURATE": 0.3334748447769568
+          },
+          "confidence": 0.6665251552230431,
+          "temperature": 2.888043075391505,
+          "answer_token_mass": 0.9517164826393127
+        },
+        "flags": [
+          "LOW_RELATION_CONFIDENCE",
+          "LOW_CITATION_CONFIDENCE"
+        ],
+        "recommended_action": "REVIEW_FLAGGED",
+        "explanation": {
+          "method": "leave_one_contiguous_fragment_group_out",
+          "offset_encoding": "UTF-16",
+          "relation_influential_spans": [
+            {
+              "start_utf16": 238,
+              "end_utf16": 561,
+              "text": "In order to do so,the representation must retain information about the appearance of the objectsand the background as well as the motion contained in the video.However, an important question for any autoencoder-style model is what preventsit from learning an identity mapping and effectively copying the input to theoutput.",
+              "target_probability_drop": 0.3125991085526354
+            },
+            {
+              "start_utf16": 0,
+              "end_utf16": 141,
+              "text": "Why should this learn good features?The state of the encoder LSTM after the last input has been read is therepresentation of the input video.",
+              "target_probability_drop": 0.22692826131505223
+            },
+            {
+              "start_utf16": 690,
+              "end_utf16": 739,
+              "text": "There are two factorsthat control this behaviour.",
+              "target_probability_drop": 0.1994886563921674
+            }
+          ],
+          "citation_influential_spans": [
+            {
+              "start_utf16": 740,
+              "end_utf16": 902,
+              "text": "First, the fact that there are only a fixed numberof hidden units makes it unlikely that the model can learn trivial mappings forarbitrary length input sequences.",
+              "target_probability_drop": 0.03952171405704541,
+              "omitted_probabilities": [
+                0.6270034411659977,
+                0.3729965588340023
+              ]
+            },
+            {
+              "start_utf16": 985,
+              "end_utf16": 1081,
+              "text": "This means that the same dynamics must beapplied on the representation at any stage of decoding.",
+              "target_probability_drop": 0.019509532699004906,
+              "omitted_probabilities": [
+                0.6470156225240382,
+                0.3529843774759618
+              ]
+            }
+          ],
+          "source_fragment_count": 9,
+          "warning": "Measured model sensitivity to literal source deletion; not semantic faithfulness or reference-identity verification. Edited inputs have no invented gold labels.",
+          "citation_deletion_measurements": [
+            {
+              "start_utf16": 0,
+              "end_utf16": 237,
+              "text": "Why should this learn good features?The state of the encoder LSTM after the last input has been read is therepresentation of the input video. The decoder LSTM is being asked toreconstruct back the input sequence from this representation.",
+              "target_probability_drop": -0.07208661583566989,
+              "omitted_probabilities": [
+                0.738611771058713,
+                0.261388228941287
+              ]
+            },
+            {
+              "start_utf16": 238,
+              "end_utf16": 561,
+              "text": "In order to do so,the representation must retain information about the appearance of the objectsand the background as well as the motion contained in the video.However, an important question for any autoencoder-style model is what preventsit from learning an identity mapping and effectively copying the input to theoutput.",
+              "target_probability_drop": -0.028211102252453824,
+              "omitted_probabilities": [
+                0.6947362574754969,
+                0.305263742524503
+              ]
+            },
+            {
+              "start_utf16": 562,
+              "end_utf16": 689,
+              "text": "In that case all the information about the input would still be presentbut the representation will be no better than the input.",
+              "target_probability_drop": -0.009549919327078826,
+              "omitted_probabilities": [
+                0.676075074550122,
+                0.32392492544987805
+              ]
+            },
+            {
+              "start_utf16": 690,
+              "end_utf16": 739,
+              "text": "There are two factorsthat control this behaviour.",
+              "target_probability_drop": -0.0462539473493373,
+              "omitted_probabilities": [
+                0.7127791025723804,
+                0.2872208974276196
+              ]
+            },
+            {
+              "start_utf16": 740,
+              "end_utf16": 902,
+              "text": "First, the fact that there are only a fixed numberof hidden units makes it unlikely that the model can learn trivial mappings forarbitrary length input sequences.",
+              "target_probability_drop": 0.03952171405704541,
+              "omitted_probabilities": [
+                0.6270034411659977,
+                0.3729965588340023
+              ]
+            },
+            {
+              "start_utf16": 903,
+              "end_utf16": 984,
+              "text": "Second, the same LSTM operation is used to decode the representation recursively.",
+              "target_probability_drop": -3.3306690738754696e-16,
+              "omitted_probabilities": [
+                0.6665251552230435,
+                0.33347484477695644
+              ]
+            },
+            {
+              "start_utf16": 985,
+              "end_utf16": 1081,
+              "text": "This means that the same dynamics must beapplied on the representation at any stage of decoding.",
+              "target_probability_drop": 0.019509532699004906,
+              "omitted_probabilities": [
+                0.6470156225240382,
+                0.3529843774759618
+              ]
+            },
+            {
+              "start_utf16": 1082,
+              "end_utf16": 1147,
+              "text": "This further preventsthe model from learning an identity mapping.",
+              "target_probability_drop": -0.018955404634948048,
+              "omitted_probabilities": [
+                0.6854805598579912,
+                0.3145194401420088
+              ]
+            }
+          ],
+          "relation_interventions": 9,
+          "citation_interventions": 8,
+          "interventions": 17
+        },
+        "capabilities": {
+          "relation": true,
+          "citation_validity": true,
+          "answer_order_audit": false,
+          "reference_identity_verification": false
+        },
+        "scope": "Separate relation and citation assessments of the supplied context/passage only; provisional editor assistance, with source identity unverified.",
+        "timing": {
+          "primary_ms": 193.142,
+          "explanation_ms": 553.922,
+          "relation_total_ms": 311.912,
+          "citation_total_ms": 435.312,
+          "total_ms": 747.39
+        },
+        "citation_member": "42_selected",
+        "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b"
+      }
+    }
+  ]
+}

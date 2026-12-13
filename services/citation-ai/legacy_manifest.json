@@ -1,0 +1,20 @@
+{
+  "model_id": "badya-citation-kev08b-fit733-s2400785-e1",
+  "base": "Qwen/Qwen3.5-0.8B-Base",
+  "base_revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+  "kev_code_commit": "2074cc44256200bb37540103fa4572901faa10f3",
+  "checkpoint_file_sha256": {
+    "training_metrics.json": "19dbb85ac23813c9f63eb1e329d9a138582d9907495da3b9f67c61f21fdf1aa3",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "README.md": "6e5499dcafd9a541503164c3a9f0ab5e8c181046139e8344801030342d12d132",
+    "adapter_config.json": "64ec651085b39ef863ed86103590055842ce3c02a28eadc5e1bf996ee8c76e7d",
+    "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+    "adapter_model.safetensors": "683794c22ebc798b5169507524944db79c304d010761d436629a95a5fce2afd5",
+    "head.pt": "fd82ca1af72bbb0323e2398981337472ab7987a440b9e72d3e351908fb469cef",
+    "training_config.json": "aea5b7306bb8168fcd2f9b4a44d8e22423c8ae9875a01615f8c9cfbaf15fc06e",
+    "tokenizer_config.json": "8671bed7c852ce9e661be94f179a7b4ffd091c2a65aea0363e5501c20318ee45"
+  },
+  "temperature": 1.1408584189623343,
+  "confidence_threshold": 0.8899999999999999,
+  "artifact_id": "9f36dec6beb0cd8ad82dc19bbbfe82d9519df1c4a3708be3684521bc2d76430e"
+}

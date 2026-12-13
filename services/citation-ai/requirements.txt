@@ -1,0 +1,8 @@
+# Install torch==2.8.0 from the tested cu126 index first; see documentation/CITATION_AI.md.
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+transformers==5.17.0
+peft==0.21.0
+accelerate==1.15.0
+sentencepiece==0.2.2

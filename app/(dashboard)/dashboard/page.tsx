@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
-import { FileText, Plus, CheckCircle, Clock, AlertCircle, ArrowRight } from "lucide-react";
+import { FileText, Plus, Clock, AlertCircle, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
 
 export default function DashboardOverview() {
@@ -13,7 +13,7 @@ export default function DashboardOverview() {
   const role = session?.user?.role || "AUTHOR";
 
   const isReviewer = role === "REVIEWER" || role === "SECTION_EDITOR" || role === "EDITOR_IN_CHIEF";
-  const isEditor = role === "SECTION_EDITOR" || role === "EDITOR_IN_CHIEF";
+
 
   // Fire off queries
   // (In a real app, you might use Suspense or trpc.useQueries)
@@ -58,14 +58,14 @@ export default function DashboardOverview() {
                      <FileText className="w-8 h-8 text-text-muted opacity-50" />
                    </div>
                    <h3 className="heading-sm text-primary mb-2">No active submissions</h3>
-                   <p className="text-sm text-text-secondary mb-6">You haven't submitted any manuscripts to the journal yet.</p>
+                   <p className="text-sm text-text-secondary mb-6">You haven&apos;t submitted any manuscripts to the journal yet.</p>
                    <Link href="/dashboard/submit" className="btn btn-secondary">
                       Begin a new Submission
                    </Link>
                 </div>
              ) : (
                 <ul className="divide-y divide-surface-dim/50">
-                  {mySubmissions.map((sub: any) => (
+                  {mySubmissions.map((sub) => (
                     <li key={sub.id} className="p-5 hover:bg-surface-low transition-colors block">
                        <div className="flex items-start justify-between gap-4">
                           <div>
@@ -79,11 +79,11 @@ export default function DashboardOverview() {
                                </span>
                             </div>
                           </div>
-                          
+
                           {/* Status Badge */}
                           <div className={`tag rounded min-w-[100px] justify-center capitalize tracking-wide text-xs ${
                             sub.status === 'DRAFT' ? 'badge-draft' :
-                            sub.status === 'UNDER_REVIEW' ? 'badge-in-review' :
+                            sub.status === 'IN_REVIEW' ? 'badge-in-review' :
                             sub.status === 'ACCEPTED' ? 'badge-accepted' : 'badge-submitted'
                           }`}>
                             {sub.status.replace(/_/g, ' ')}
@@ -99,14 +99,14 @@ export default function DashboardOverview() {
         {/* Action Center / Quick Stats */}
         <div className="flex flex-col gap-6">
           <h2 className="heading-md text-primary mb-1">Action Center</h2>
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-surface-card p-4 rounded sharp border border-surface-dim shadow-sm flex flex-col items-center text-center">
-               <span className="text-3xl font-bold font-serif text-primary mb-1">{mySubmissions?.filter((s: any) => s.status === 'DRAFT').length || 0}</span>
+               <span className="text-3xl font-bold font-serif text-primary mb-1">{mySubmissions?.filter((s) => s.status === 'DRAFT').length || 0}</span>
                <span className="text-[10px] font-bold font-work uppercase tracking-wider text-text-muted">Drafts</span>
             </div>
             <div className="bg-surface-card p-4 rounded sharp border border-surface-dim shadow-sm flex flex-col items-center text-center">
-               <span className="text-3xl font-bold font-serif text-primary mb-1">{mySubmissions?.filter((s: any) => s.status !== 'DRAFT').length || 0}</span>
+               <span className="text-3xl font-bold font-serif text-primary mb-1">{mySubmissions?.filter((s) => s.status !== 'DRAFT').length || 0}</span>
                <span className="text-[10px] font-bold font-work uppercase tracking-wider text-text-muted">Submitted</span>
             </div>
           </div>

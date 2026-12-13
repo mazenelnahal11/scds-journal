@@ -10,7 +10,7 @@ import { format } from "date-fns";
 export default function MySubmissionsPage() {
   const searchParams = useSearchParams();
   const showSuccess = searchParams.get("success") === "true";
-  
+
   const { data: mySubmissions, isLoading } = trpc.submissions.getMySubmissions.useQuery();
 
   return (
@@ -48,7 +48,7 @@ export default function MySubmissionsPage() {
                <FileText className="w-8 h-8 text-text-muted opacity-50" />
              </div>
              <h3 className="heading-sm text-primary mb-2">No active submissions</h3>
-             <p className="text-sm text-text-secondary mb-6">You haven't submitted any manuscripts to the journal yet.</p>
+             <p className="text-sm text-text-secondary mb-6">You haven&apos;t submitted any manuscripts to the journal yet.</p>
              <Link href="/dashboard/submit" className="btn btn-secondary">
                 Begin a new Submission
              </Link>
@@ -63,8 +63,8 @@ export default function MySubmissionsPage() {
                </tr>
              </thead>
              <tbody className="divide-y divide-surface-dim/50">
-               {mySubmissions.map((sub: any) => (
-                 <tr key={sub.id} className="hover:bg-surface-low transition-colors">
+               {mySubmissions.map((sub) => (
+                 <tr key={sub.id} className="hover:bg-surface-low transition-colors cursor-pointer" onClick={() => window.location.href = `/dashboard/submissions/${sub.id}`}>
                     <td className="px-6 py-4 max-w-md">
                       <h4 className="font-serif font-bold text-base text-primary mb-1 line-clamp-1">{sub.title}</h4>
                       <div className="text-[10px] text-text-muted font-work uppercase tracking-wider font-bold">
@@ -74,7 +74,7 @@ export default function MySubmissionsPage() {
                     <td className="px-6 py-4">
                       <div className={`tag rounded justify-center capitalize tracking-wide text-xs ${
                         sub.status === 'DRAFT' ? 'badge-draft' :
-                        sub.status === 'UNDER_REVIEW' ? 'badge-in-review' :
+                        sub.status === 'IN_REVIEW' ? 'badge-in-review' :
                         sub.status === 'ACCEPTED' ? 'badge-accepted' : 'badge-submitted'
                       }`}>
                         {sub.status.replace(/_/g, ' ')}

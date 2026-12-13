@@ -1,5 +1,7 @@
 # Architecture Overview 🏗️
 
+Current deployment and validation details: [Deployment readiness](../DEPLOYMENT_READINESS.md).
+
 The SCDS Journal leverages a modern, typesafe full-stack architecture built on the **T3-Stack** principles.
 
 ## 🖼️ Frontend (Next.js 14)
@@ -17,7 +19,7 @@ The SCDS Journal leverages a modern, typesafe full-stack architecture built on t
     - `eicProcedure`: Editor-in-Chief only.
     - `adminProcedure`: Global admin access.
 
-## 🗄️ Database (Prisma + PostgreSQL)
+## 🗄️ Database (Prisma + SQL Server)
 - **Schema**: Centralized schema definition in `prisma/schema.prisma`.
 - **Migrations**: Managed via Prisma Migrate.
 - **Client**: Typesafe DB client generated from the schema.

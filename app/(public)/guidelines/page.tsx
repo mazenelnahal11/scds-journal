@@ -49,7 +49,7 @@ export default function GuidelinesPage() {
               </h2>
               <div className="prose prose-lg text-text-secondary">
                 <ol>
-                  <li><strong>Create an Account:</strong> Register on the SCDS platform with your institutional email.</li>
+                  <li><strong>Create an Account:</strong> Register on the SCDS platform with any valid email address. Authors from all institutions are welcome.</li>
                   <li><strong>Start a New Submission:</strong> Navigate to your Dashboard and click &quot;New Submission&quot;.</li>
                   <li><strong>Enter Metadata:</strong> Provide your title, abstract, keywords, and select the appropriate Research Cluster.</li>
                   <li><strong>Add Co-Authors:</strong> List all contributing authors with affiliations and designate the corresponding author.</li>

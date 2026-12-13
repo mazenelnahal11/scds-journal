@@ -6,6 +6,7 @@ import { trpc, getBaseUrl } from "@/lib/trpc";
 import { ReactNode, useState } from "react";
 import { httpBatchLink } from "@trpc/client";
 import superjson from "superjson";
+import { Feedback } from "@/components/ui/feedback";
 
 export function TRPCProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -35,7 +36,7 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>{children}<Feedback /></QueryClientProvider>
       </trpc.Provider>
     </SessionProvider>
   );

@@ -1,14 +1,22 @@
+import { publishedArticleFilter } from "@/lib/publication-filter";
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "../trpc";
+import { createTRPCRouter, publicProcedure, eicProcedure } from "../trpc";
 
 export const issuesRouter = createTRPCRouter({
+  getForPublication: eicProcedure.query(({ ctx }) =>
+    ctx.db.issue.findMany({
+      orderBy: [{ volume: { number: "desc" } }, { number: "desc" }],
+      include: { volume: true },
+    }),
+  ),
   /** Get all issues with volumes */
   getAll: publicProcedure.query(async ({ ctx }) => {
     return ctx.db.issue.findMany({
+      where: { status: "PUBLISHED" },
       orderBy: [{ volume: { number: "desc" } }, { number: "desc" }],
       include: {
         volume: true,
-        _count: { select: { articles: true } },
+        _count: { select: { articles: { where: publishedArticleFilter } } },
       },
     });
   }),
@@ -21,6 +29,7 @@ export const issuesRouter = createTRPCRouter({
       include: {
         volume: true,
         articles: {
+          where: publishedArticleFilter,
           include: {
             authors: { orderBy: { order: "asc" } },
             cluster: true,
@@ -35,10 +44,11 @@ export const issuesRouter = createTRPCRouter({
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       return ctx.db.issue.findUnique({
-        where: { id: input.id },
+        where: { id: input.id, status: "PUBLISHED" },
         include: {
           volume: true,
           articles: {
+            where: publishedArticleFilter,
             include: {
               authors: { orderBy: { order: "asc" } },
               cluster: true,

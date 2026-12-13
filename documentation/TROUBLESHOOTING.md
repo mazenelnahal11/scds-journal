@@ -15,7 +15,7 @@ Common issues and resolutions for the SCDS Journal platform.
 - **Fix**: Ensure `NEXT_PUBLIC_APP_URL` is set to your current local or project URL. 
 
 ### `Email Not Verified`
-- **Fix**: Check `RESEND_API_KEY` and ensure the verification link is reachable.
+- **Fix**: Run `npm run services:check`, confirm SMTP authentication and ensure the verification link is reachable.
 
 ## 📤 3. S3 Upload Failures
 ### `RequestTimeTooSkewed`

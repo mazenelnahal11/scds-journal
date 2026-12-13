@@ -1,63 +1,35 @@
-version: '3.8'
-
 services:
-  # PostgreSQL 16 Database
-  postgres:
-    image: postgres:16-alpine
-    container_name: scds-postgres
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
     restart: unless-stopped
     environment:
-      POSTGRES_USER: scds_user
-      POSTGRES_PASSWORD: scds_password_dev
-      POSTGRES_DB: scds_journal
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-LocalOnly!Change123}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:1433:1433"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./prisma/full-text-search.sql:/docker-entrypoint-initdb.d/02-fulltext.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U scds_user -d scds_journal"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # MinIO (S3-compatible local object storage)
+      - sqlserver_data:/var/opt/mssql
   minio:
     image: minio/minio:latest
-    container_name: scds-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin123
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - minio_data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # MinIO bucket initialization
   minio-init:
     image: minio/mc:latest
-    container_name: scds-minio-init
     depends_on:
-      minio:
-        condition: service_healthy
+      - minio
     entrypoint: >
-      /bin/sh -c "
-      mc alias set scds http://minio:9000 minioadmin minioadmin123;
+      /bin/sh -c "until mc alias set scds http://minio:9000 minioadmin minioadmin123; do sleep 2; done;
       mc mb --ignore-existing scds/scds-journal-files;
-      mc anonymous set download scds/scds-journal-files/public;
-      echo 'Bucket created successfully';
-      "
-
+      mc anonymous set none scds/scds-journal-files;"
 volumes:
-  postgres_data:
-    driver: local
+  sqlserver_data:
   minio_data:
-    driver: local

@@ -1,0 +1,11 @@
+{
+  "schema_version": "2",
+  "model_id": "badya-citation-dual-qwen42e3-fp32-v1",
+  "artifact_id": "092f4bec075768af8e044986a3bd29bb4071a1f4da25e3580d7f6cc5598223eb",
+  "confidence_threshold": 0.9,
+  "relation_temperature": 1.2186160697633026,
+  "citation_temperature": 2.888043075391505,
+  "citation_member": "42_selected",
+  "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b",
+  "precision_profile": "fp32_no_tf32"
+}

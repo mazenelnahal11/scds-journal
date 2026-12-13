@@ -1,0 +1,16 @@
+SCDS Journal — production handoff
+
+Read DEPLOYMENT_READINESS.md in the source repository before upgrading.
+Read UNIVERSITY_SERVICES.md for the selected university SQL Server, private S3, and Microsoft 365 SMTP configuration. The confirmed journal mailbox is editorialSCDS@badyauni.edu.eg. SMTP credentials are intentionally empty pending IT provisioning. Run npm run services:check to verify dependencies without sending mail. Local testing uses a separate university test database and bucket.
+
+1. Back up SQL Server and test a restore on staging.
+2. For existing installations, confirm schema agreement and mark the baseline migration applied before running prisma migrate deploy. Never run the baseline CREATE TABLE script over existing tables. Apply the EmailDelivery migration before starting this version.
+3. Run npm run check and npm run build, or use package-standalone.ps1. The package contains scds-app/.env.example. Copy it to .env and fill in production values. Build-machine credentials are excluded.
+4. Set HTTPS application/auth URLs, SQL Server credentials with certificate validation, private storage access, a verified email sender, and independent NEXTAUTH_SECRET, CRON_SECRET, EMAIL_OUTBOX_KEY values of at least 32 random characters.
+5. Start node server.js as a managed service behind the university HTTPS reverse proxy. Configure storage CORS for the exact application origin.
+6. Schedule authenticated requests to /api/cron/email every minute and /api/cron/reminders daily. Keep the cron secret in the Authorization header.
+7. Verify /api/health returns HTTP 200, complete the role-based publication workflow, verify actual email/PDF delivery, and test restore/rollback before routing production traffic.
+
+No demo accounts or publications are created in any environment. Use scripts/bootstrap-admin.ts with INITIAL_ADMIN_EMAIL, INITIAL_ADMIN_PASSWORD, and INITIAL_ADMIN_NAME set in the bootstrap process environment. Remove the password afterward.
+
+Existing verification/reset links need reissuing after this upgrade. Keep the email-outbox encryption key stable while pending messages exist. DOI registration is an editorial responsibility; this version does not mint Crossref DOIs.

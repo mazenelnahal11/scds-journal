@@ -3,12 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
 // passwordSchema is used for type-safety only in the query? No, let's remove if unused.
 
 export default function RegisterPage() {
   const router = useRouter();
-  
+
   // Form State
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [affiliation, setAffiliation] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  
+
   // Complexity Helper from Shared Schema
   const getPasswordRequirements = (pw: string) => ({
     min: pw.length >= 8,
@@ -31,8 +32,17 @@ export default function RegisterPage() {
 
   // Mutation
   const registerMutation = trpc.auth.register.useMutation({
-    onSuccess: () => {
-      router.push("/auth/verify-email?registered=true");
+    onSuccess: async (data, credentials) => {
+      if (data.requiresEmailVerification) {
+        router.push("/auth/verify-email?registered=true");
+        return;
+      }
+      try {
+        const result = await signIn("credentials", { email: credentials.email, password: credentials.password, redirect: false });
+        if (result?.error) { setLocalError("Your account is ready. Sign in to continue."); return; }
+        router.replace("/dashboard");
+        router.refresh();
+      } catch { setLocalError("Your account is ready. Sign in to continue."); }
     },
   });
 
@@ -80,10 +90,10 @@ export default function RegisterPage() {
                   </div>
                 ));
               }
-              if (err.message.includes('Email already registered')) {
+              if ((err instanceof Error ? err.message : "Please try again.").includes('Email already registered')) {
                 return 'An account with this email already exists. Please sign in instead.';
               }
-              return err.message || 'Registration failed. Please try again.';
+              return (err instanceof Error ? err.message : "Please try again.") || 'Registration failed. Please try again.';
             })()}
           </div>
         )}
@@ -97,7 +107,7 @@ export default function RegisterPage() {
             type="text"
             required
             className="input-field"
-            placeholder="Dr. Jane Doe"
+            placeholder="Your full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={registerMutation.isPending}
@@ -136,7 +146,7 @@ export default function RegisterPage() {
             disabled={registerMutation.isPending}
             autoComplete="new-password"
           />
-          
+
           <div className="mt-3 p-3 bg-surface-muted rounded sharp border border-border-light space-y-2">
             <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2">Password Requirements</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
@@ -178,11 +188,12 @@ export default function RegisterPage() {
 
         <div>
           <label className="input-label" htmlFor="affiliation">
-            Primary Affiliation (Optional)
+            Primary Affiliation/Institution
           </label>
           <input
             id="affiliation"
             type="text"
+            required
             className="input-field"
             placeholder="University or Research Institute"
             value={affiliation}

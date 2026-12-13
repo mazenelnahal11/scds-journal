@@ -1,20 +1,23 @@
 "use client";
+import { notify } from "@/components/ui/feedback";
 
 import React, { useState } from "react";
+import { useParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { ArrowLeft, CheckCircle, FileText, AlertTriangle, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 
-export default function ReviewEvaluationForm({ params }: { params: { id: string } }) {
+export default function ReviewEvaluationForm() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
-  
+
   // We actually don't have a getReviewById in trpc. Let's use getAssigned and filter.
   // Wait, trpc.reviews doesn't have getById either. We can just use the submission ID directly or fetch all user's assignments and find this one.
   const { data: assignments, isLoading } = trpc.reviews.getAssigned.useQuery();
   const review = assignments?.find(r => r.id === params.id);
-  
+
   const submitReviewMut = trpc.reviews.submitReview.useMutation();
 
   const [decision, setDecision] = useState<string>("MINOR_REVISION");
@@ -31,26 +34,27 @@ export default function ReviewEvaluationForm({ params }: { params: { id: string 
   if (isLoading) return <div className="p-12 text-center text-text-muted">Loading review matrix...</div>;
   if (!review) return <div className="p-12 text-center text-red-500">Assignment not found or unauthorized.</div>;
   if (review.isComplete) return <div className="p-12 text-center text-green-600 font-bold">This review has already been submitted.</div>;
+  if (!["SUBMITTED", "DESK_REVIEW", "IN_REVIEW"].includes(review.submission.status)) return <div className="p-12 text-center text-text-secondary">This review assignment is closed while the manuscript is {review.submission.status.toLowerCase().replaceAll("_", " ")}.</div>;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (commentsToAuthor.length < 50) {
-       alert("Please provide at least 50 characters of constructive feedback for the authors.");
+       notify("Please provide at least 50 characters of constructive feedback for the authors.");
        return;
     }
-    
+
     try {
       await submitReviewMut.mutateAsync({
         reviewId: review.id,
-        decision: decision as any,
+        decision: decision as "ACCEPT" | "MINOR_REVISION" | "MAJOR_REVISION" | "REJECT",
         commentsToAuthor,
         confidentialComments,
         scores,
       });
-      alert("Review Rubric Submitted Successfully!");
+      notify("Review submitted successfully.", "success");
       router.push("/dashboard/reviews");
-    } catch (err) {
-      alert("Failed to submit review. Please try again.");
+    } catch {
+      notify("Failed to submit review. Please try again.");
     }
   };
 
@@ -75,7 +79,7 @@ export default function ReviewEvaluationForm({ params }: { params: { id: string 
                </span>
                <h1 className="heading-xl">{review.submission.title}</h1>
                <div className="text-sm text-surface/80 flex items-center gap-4 mt-2">
-                  <span>Due: {format(new Date(review.dueDate), "MMM d, yyyy")}</span>
+                  <span>Due: {review.dueDate ? format(new Date(review.dueDate), "MMM d, yyyy") : "No due date"}</span>
                   <span className="w-1.5 h-1.5 bg-secondary rounded-full"></span>
                   <span className="uppercase text-[10px] tracking-wider font-bold">Double-Blind</span>
                </div>
@@ -112,9 +116,9 @@ export default function ReviewEvaluationForm({ params }: { params: { id: string 
                        <button
                          key={val}
                          type="button"
-                         onClick={() => handleScoreChange(metric.key as any, val)}
+                         onClick={() => handleScoreChange(metric.key as keyof typeof scores, val)}
                          className={`w-10 h-10 rounded sharp border flex items-center justify-center font-bold transition-colors ${
-                           (scores as any)[metric.key] === val
+                           scores[metric.key as keyof typeof scores] === val
                              ? "bg-primary text-text-on-dark border-primary"
                              : "bg-surface-low text-text-muted border-surface-dim hover:border-secondary"
                          }`}
@@ -137,9 +141,9 @@ export default function ReviewEvaluationForm({ params }: { params: { id: string 
                 <label className="input-label flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-secondary" /> Comments to Authors (Visible to Authors)
                 </label>
-                <textarea 
-                  required 
-                  rows={8} 
+                <textarea
+                  required
+                  rows={8}
                   className="input-field resize-y bg-surface-low p-3 rounded"
                   placeholder="Provide constructive feedback, critique methodology, and suggest improvements..."
                   value={commentsToAuthor}
@@ -152,8 +156,8 @@ export default function ReviewEvaluationForm({ params }: { params: { id: string 
                 <label className="input-label flex items-center gap-2 text-indigo-700">
                   <AlertTriangle className="w-4 h-4 text-indigo-500" /> Confidential Comments (Visible to Editors Only)
                 </label>
-                <textarea 
-                  rows={4} 
+                <textarea
+                  rows={4}
                   className="input-field resize-y border-indigo-200 focus:border-indigo-500 bg-indigo-50 p-3 rounded"
                   placeholder="Private notes to the editorial board regarding suspicion of plagiarism, severe methodological flaws, etc..."
                   value={confidentialComments}

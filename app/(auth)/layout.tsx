@@ -7,7 +7,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-surface flex flex-col md:flex-row">
+    <main className="min-h-screen bg-surface flex flex-col md:flex-row">
       {/* Visual Context Panel (Hidden on mobile) */}
       <div className="hidden md:flex md:w-1/2 bg-primary relative overflow-hidden flex-col justify-between p-12 lg:p-20">
         <div className="absolute inset-0 copper-wire-bg opacity-30"></div>
@@ -55,6 +55,6 @@ export default function AuthLayout({
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

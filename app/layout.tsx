@@ -1,20 +1,20 @@
-import { Noto_Serif, Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { TRPCProvider } from "./providers";
 import "./globals.css";
 
-const notoSerif = Noto_Serif({
-  subsets: ["latin"],
+const notoSerif = localFont({
+  src: "../public/fonts/noto-serif-latin.woff2",
   display: "swap",
   variable: "--font-noto-serif",
-  weight: ["400", "600", "700"],
+  weight: "400 700",
   preload: true,
 });
 
-const publicSans = Public_Sans({
-  subsets: ["latin"],
+const publicSans = localFont({
+  src: "../public/fonts/public-sans-latin.woff2",
   display: "swap",
   variable: "--font-public-sans",
-  weight: ["400", "500", "600"],
+  weight: "400 600",
   preload: true,
 });
 

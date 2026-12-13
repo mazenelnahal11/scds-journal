@@ -1,7 +1,17 @@
+import { publishedArticleFilter } from "@/lib/publication-filter";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-import { createTRPCRouter, publicProcedure, protectedProcedure } from "../trpc";
-import { ArticleType } from "@prisma/client";
+
+import { createTRPCRouter, publicProcedure } from "../trpc";
+
+const ARTICLE_TYPES = [
+  "RESEARCH_ARTICLE",
+  "REVIEW_ARTICLE",
+  "SHORT_COMMUNICATION",
+  "CASE_STUDY",
+  "TECHNICAL_NOTE",
+  "EDITORIAL",
+] as const;
 
 export const articlesRouter = createTRPCRouter({
   /** Get all published articles with pagination and filters */
@@ -11,16 +21,18 @@ export const articlesRouter = createTRPCRouter({
         page: z.number().int().min(1).default(1),
         limit: z.number().int().min(1).max(50).default(12),
         clusterId: z.string().optional(),
-        articleType: z.nativeEnum(ArticleType).optional(),
-        sortBy: z.enum(["publishedAt", "viewCount", "citationCount"]).default("publishedAt"),
+        articleType: z.enum(ARTICLE_TYPES).optional(),
+        sortBy: z
+          .enum(["publishedAt", "viewCount", "citationCount"])
+          .default("publishedAt"),
         sortOrder: z.enum(["asc", "desc"]).default("desc"),
-      })
+      }),
     )
     .query(async ({ ctx, input }) => {
       const { page, limit, clusterId, articleType, sortBy, sortOrder } = input;
       const skip = (page - 1) * limit;
 
-      const where: any = {};
+      const where: Prisma.ArticleWhereInput = { ...publishedArticleFilter };
       if (clusterId) where.clusterId = clusterId;
       if (articleType) where.articleType = articleType;
 
@@ -39,9 +51,18 @@ export const articlesRouter = createTRPCRouter({
             publishedAt: true,
             viewCount: true,
             citationCount: true,
-            authors: { select: { name: true, order: true }, orderBy: { order: "asc" } },
+            authors: {
+              select: { name: true, order: true },
+              orderBy: { order: "asc" },
+            },
             cluster: { select: { id: true, name: true, slug: true } },
-            issue: { select: { id: true, number: true, volume: { select: { number: true } } } },
+            issue: {
+              select: {
+                id: true,
+                number: true,
+                volume: { select: { number: true } },
+              },
+            },
           },
         }),
         ctx.db.article.count({ where }),
@@ -59,8 +80,11 @@ export const articlesRouter = createTRPCRouter({
   getBySlug: publicProcedure
     .input(z.object({ doi: z.string() }))
     .query(async ({ ctx, input }) => {
-      const article = await ctx.db.article.findUnique({
-        where: { doi: input.doi },
+      const article = await ctx.db.article.findFirst({
+        where: {
+          ...publishedArticleFilter,
+          OR: [{ doi: input.doi }, { id: input.doi }],
+        },
         include: {
           authors: { orderBy: { order: "asc" } },
           cluster: true,
@@ -79,6 +103,10 @@ export const articlesRouter = createTRPCRouter({
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
       return ctx.db.article.findMany({
+        where: {
+          ...publishedArticleFilter,
+          publishedAt: { gte: thirtyDaysAgo },
+        },
         take: input.limit,
         orderBy: { viewCount: "desc" },
         include: {
@@ -95,7 +123,7 @@ export const articlesRouter = createTRPCRouter({
         clusterSlug: z.string(),
         page: z.number().int().min(1).default(1),
         limit: z.number().int().default(12),
-      })
+      }),
     )
     .query(async ({ ctx, input }) => {
       const cluster = await ctx.db.researchCluster.findUnique({
@@ -106,7 +134,7 @@ export const articlesRouter = createTRPCRouter({
       const skip = (input.page - 1) * input.limit;
       const [articles, total] = await Promise.all([
         ctx.db.article.findMany({
-          where: { clusterId: cluster.id },
+          where: { ...publishedArticleFilter, clusterId: cluster.id },
           skip,
           take: input.limit,
           orderBy: { publishedAt: "desc" },
@@ -115,7 +143,9 @@ export const articlesRouter = createTRPCRouter({
             cluster: true,
           },
         }),
-        ctx.db.article.count({ where: { clusterId: cluster.id } }),
+        ctx.db.article.count({
+          where: { ...publishedArticleFilter, clusterId: cluster.id },
+        }),
       ]);
 
       return {
@@ -126,36 +156,49 @@ export const articlesRouter = createTRPCRouter({
       };
     }),
 
-  /** Search articles using PostgreSQL full-text search */
+  /** Search articles */
   search: publicProcedure
     .input(
       z.object({
         query: z.string().optional(),
         clusterId: z.string().optional(),
-        articleType: z.nativeEnum(ArticleType).optional(),
+        articleType: z.enum(ARTICLE_TYPES).optional(),
         issueId: z.string().optional(),
         page: z.number().int().min(1).default(1),
         limit: z.number().int().min(1).max(50).default(12),
-        sortBy: z.enum(["publishedAt", "viewCount", "citationCount"]).default("publishedAt"),
+        sortBy: z
+          .enum(["publishedAt", "viewCount", "citationCount"])
+          .default("publishedAt"),
         sortOrder: z.enum(["asc", "desc"]).default("desc"),
-      })
+      }),
     )
     .query(async ({ ctx, input }) => {
-      const { query, page, limit, clusterId, articleType, issueId, sortBy, sortOrder } = input;
+      const {
+        query,
+        page,
+        limit,
+        clusterId,
+        articleType,
+        issueId,
+        sortBy,
+        sortOrder,
+      } = input;
       const skip = (page - 1) * limit;
 
       // Build where clause
-      const where: any = {};
+      const where: Prisma.ArticleWhereInput = {};
       if (clusterId) where.clusterId = clusterId;
       if (articleType) where.articleType = articleType;
       if (issueId) where.issueId = issueId;
 
-      // If search query, use keyword filtering (full-text search via raw query in M6)
+      // If search query, use keyword filtering
       if (query) {
         where.OR = [
-          { title: { contains: query, mode: "insensitive" } },
-          { abstract: { contains: query, mode: "insensitive" } },
-          { keywords: { hasSome: [query] } },
+          { title: { contains: query } },
+          { abstract: { contains: query } },
+          { keywords: { contains: query } },
+          { doi: { contains: query } },
+          { authors: { some: { name: { contains: query } } } },
         ];
       }
 

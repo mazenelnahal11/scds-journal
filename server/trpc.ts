@@ -3,15 +3,36 @@ import { type FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ZodError } from "zod";
-import type { UserRole } from "@prisma/client";
 import superjson from "superjson";
+
+export type UserRole =
+  | "VISITOR"
+  | "AUTHOR"
+  | "REVIEWER"
+  | "SECTION_EDITOR"
+  | "EDITOR_IN_CHIEF"
+  | "ADMIN";
 
 /**
  * Create tRPC context for each request.
  * Includes the database client and current session.
  */
 export const createTRPCContext = async (opts?: FetchCreateContextFnOptions) => {
-  const session = await auth();
+  void opts;
+  let session = await auth();
+
+  // Enforce real-time role checking to ensure demoted users instantly lose access
+  // without needing to log out and log back in.
+  if (session?.user) {
+    const dbUser = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, isActive: true, deletedAt: true },
+    });
+
+    if (dbUser?.isActive && !dbUser.deletedAt) {
+      session.user.role = dbUser.role as UserRole;
+    } else session = null;
+  }
 
   return {
     db,
@@ -26,8 +47,14 @@ const t = initTRPC.context<Context>().create({
   errorFormatter({ shape, error }) {
     return {
       ...shape,
+      message:
+        error.code === "INTERNAL_SERVER_ERROR"
+          ? "The service is temporarily unavailable. Please try again."
+          : shape.message,
       data: {
         ...shape.data,
+        stack:
+          process.env.NODE_ENV === "production" ? undefined : shape.data.stack,
         zodError:
           error.cause instanceof ZodError ? error.cause.flatten() : null,
       },
@@ -50,6 +77,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (!ctx.session?.user) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
+  if (
+    ctx.session.user.role === "VISITOR" ||
+    !(ctx.session.user.role in ROLE_HIERARCHY)
+  )
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "An active journal role is required.",
+    });
   return next({
     ctx: {
       ...ctx,
@@ -76,8 +111,14 @@ export const editorProcedure = t.procedure.use(({ ctx, next }) => {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
   const role = ctx.session.user.role as UserRole;
-  if (ROLE_HIERARCHY[role] < ROLE_HIERARCHY.SECTION_EDITOR) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Editor access required" });
+  if (
+    !(role in ROLE_HIERARCHY) ||
+    ROLE_HIERARCHY[role] < ROLE_HIERARCHY.SECTION_EDITOR
+  ) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Editor access required",
+    });
   }
   return next({
     ctx: {
@@ -95,8 +136,14 @@ export const eicProcedure = t.procedure.use(({ ctx, next }) => {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
   const role = ctx.session.user.role as UserRole;
-  if (ROLE_HIERARCHY[role] < ROLE_HIERARCHY.EDITOR_IN_CHIEF) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Editor-in-Chief access required" });
+  if (
+    !(role in ROLE_HIERARCHY) ||
+    ROLE_HIERARCHY[role] < ROLE_HIERARCHY.EDITOR_IN_CHIEF
+  ) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Editor-in-Chief access required",
+    });
   }
   return next({
     ctx: {
@@ -115,7 +162,10 @@ export const adminProcedure = t.procedure.use(({ ctx, next }) => {
   }
   const role = ctx.session.user.role as UserRole;
   if (role !== "ADMIN") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required",
+    });
   }
   return next({
     ctx: {

@@ -2,8 +2,9 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { BookOpen, Home, FileText, CheckSquare, Settings, User as UserIcon, LogOut, ShieldAlert } from "lucide-react";
-import { SignOutButton } from "./components/sign-out-button"; 
+import { BookOpen, Home, FileText, CheckSquare, Settings, User as UserIcon, ShieldAlert, BarChart3 } from "lucide-react";
+import { SignOutButton } from "./components/sign-out-button";
+import { MobileNav } from "./components/mobile-nav";
 
 // Dashboard Sidebar Navigation based on Role
 export default async function DashboardLayout({
@@ -20,7 +21,24 @@ export default async function DashboardLayout({
   const role = session.user.role;
   const isEditorial = ["SECTION_EDITOR", "EDITOR_IN_CHIEF", "ADMIN"].includes(role);
   const isReviewer = role === "REVIEWER" || isEditorial;
-  const isAdmin = role === "ADMIN";
+  const isEIC = role === "EDITOR_IN_CHIEF" || role === "ADMIN";
+
+
+  // Build mobile nav links array from role
+  const mobileLinks: { href: string; label: string; icon: React.ReactNode }[] = [
+    { href: "/dashboard", label: "Overview", icon: <Home className="w-4 h-4" /> },
+    { href: "/dashboard/submissions", label: "My Submissions", icon: <FileText className="w-4 h-4" /> },
+  ];
+  if (isReviewer) {
+    mobileLinks.push({ href: "/dashboard/reviews", label: "Review Tasks", icon: <CheckSquare className="w-4 h-4" /> });
+  }
+  if (isEditorial) {
+    mobileLinks.push({ href: "/dashboard/editorial", label: "Editorial Queue", icon: <Settings className="w-4 h-4" /> });
+  }
+  if (isEIC) {
+    mobileLinks.push({ href: "/dashboard/admin", label: "User Management", icon: <ShieldAlert className="w-4 h-4" /> });
+    mobileLinks.push({ href: "/dashboard/admin/analytics", label: "Analytics", icon: <BarChart3 className="w-4 h-4" /> });
+  }
 
   return (
     <div className="flex h-screen bg-surface-low overflow-hidden">
@@ -86,13 +104,16 @@ export default async function DashboardLayout({
             </>
           )}
 
-          {isAdmin && (
+          {isEIC && (
             <>
               <div className="mt-6 mb-2 px-3 text-[10px] font-bold text-text-muted uppercase tracking-wider font-work">
                 System
               </div>
               <SidebarLink href="/dashboard/admin" icon={<ShieldAlert className="w-4 h-4" />}>
-                Admin Console
+                User Management
+              </SidebarLink>
+              <SidebarLink href="/dashboard/admin/analytics" icon={<BarChart3 className="w-4 h-4" />}>
+                Analytics
               </SidebarLink>
             </>
           )}
@@ -109,12 +130,11 @@ export default async function DashboardLayout({
          {/* Mobile Header */}
          <header className="h-16 md:hidden bg-surface border-b border-surface-dim/50 flex items-center justify-between px-4 z-10">
            <Link href="/dashboard" className="font-serif font-bold text-primary">SCDS Dashboard</Link>
-           {/* Simple mobile menu trigger could go here */}
+           <MobileNav links={mobileLinks} userName={session.user.name || "User"} role={role} />
          </header>
 
          {/* Page Content Scrollable Area */}
          <div className="flex-1 overflow-auto p-4 md:p-8 lg:p-10 relative">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/3"></div>
             <div className="max-w-6xl mx-auto relative z-10">
               {children}
             </div>
@@ -127,7 +147,7 @@ export default async function DashboardLayout({
 // Helper Server Component for Nav Links
 function SidebarLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <Link 
+    <Link
       href={href}
       className="flex items-center gap-3 px-3 py-2.5 rounded font-medium text-sm text-text-secondary hover:text-primary hover:bg-surface-dim/30 transition-colors"
     >

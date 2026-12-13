@@ -1,3 +1,4 @@
+import { publishedArticleFilter } from "@/lib/publication-filter";
 import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "../trpc";
 
@@ -7,7 +8,7 @@ export const clustersRouter = createTRPCRouter({
     return ctx.db.researchCluster.findMany({
       orderBy: { sortOrder: "asc" },
       include: {
-        _count: { select: { articles: true } },
+        _count: { select: { articles: { where: publishedArticleFilter } } },
       },
     });
   }),
@@ -19,7 +20,7 @@ export const clustersRouter = createTRPCRouter({
       return ctx.db.researchCluster.findUnique({
         where: { slug: input.slug },
         include: {
-          _count: { select: { articles: true } },
+          _count: { select: { articles: { where: publishedArticleFilter } } },
         },
       });
     }),

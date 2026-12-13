@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -6,11 +7,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Get all published articles to index them
   const articles = await db.article.findMany({
-    select: { doi: true, updatedAt: true },
-  });
+    where: { submission: { status: "PUBLISHED", deletedAt: null } },
+    select: { id: true, doi: true, updatedAt: true },
+  }).catch(() => []);
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `${baseUrl}/article/${article.doi}`,
+    url: `${baseUrl}/article/${encodeURIComponent(article.doi || article.id)}`,
     lastModified: article.updatedAt,
     changeFrequency: "monthly",
     priority: 0.8,

@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
+  provider  = "sqlserver"
   url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -15,12 +14,12 @@ model User {
   passwordHash   String?
   name           String
   displayName    String?
-  bio            String?
+  bio            String?             @db.NVarChar(Max)
   affiliation    String?
   country        String?
   orcidId        String?             @unique
   avatarUrl      String?
-  role           UserRole            @default(AUTHOR)
+  role           String              @default("AUTHOR")
   isActive       Boolean             @default(true)
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
@@ -37,7 +36,7 @@ model ResearchCluster {
   id          String       @id @default(cuid())
   name        String       @unique
   slug        String       @unique
-  description String?
+  description String?      @db.NVarChar(Max)
   iconKey     String?
   sortOrder   Int          @default(0)
   articles    Article[]
@@ -52,17 +51,17 @@ model Volume {
 }
 
 model Issue {
-  id            String      @id @default(cuid())
+  id            String    @id @default(cuid())
   number        Int
   title         String?
-  description   String?
+  description   String?   @db.NVarChar(Max)
   coverImageUrl String?
-  status        IssueStatus @default(UPCOMING)
+  status        String    @default("UPCOMING")
   publishedAt   DateTime?
   deadline      DateTime?
   volumeId      String
   articles      Article[]
-  volume        Volume      @relation(fields: [volumeId], references: [id])
+  volume        Volume    @relation(fields: [volumeId], references: [id])
 
   @@unique([volumeId, number])
   @@index([volumeId])
@@ -71,13 +70,13 @@ model Issue {
 model Submission {
   id                String             @id @default(cuid())
   title             String
-  abstract          String
-  keywords          String[]
-  articleType       ArticleType        @default(RESEARCH_ARTICLE)
-  status            SubmissionStatus   @default(DRAFT)
+  abstract          String             @db.NVarChar(Max)
+  keywords          String             @default("") @db.NVarChar(Max)  // JSON array stored as string
+  articleType       String             @default("RESEARCH_ARTICLE")
+  status            String             @default("DRAFT")
   manuscriptUrl     String?
   coverLetterUrl    String?
-  supplementaryUrls String[]
+  supplementaryUrls String             @default("") @db.NVarChar(Max)  // JSON array stored as string
   clusterId         String?
   submittedById     String
   assignedEditorId  String?
@@ -94,10 +93,29 @@ model Submission {
   submittedBy       User               @relation(fields: [submittedById], references: [id])
   authors           SubmissionAuthor[]
   timeline          SubmissionEvent[]
+  citationChecks    CitationCheck[]
 
   @@index([clusterId])
   @@index([submittedById])
   @@index([status])
+}
+
+model CitationCheck {
+  id            String     @id @default(cuid())
+  submissionId  String
+  manuscriptKey String
+  requestHash   String     @unique @db.VarChar(64)
+  claimText     String     @db.NVarChar(Max)
+  sourceTitle   String     @db.NVarChar(500)
+  sourceUrl     String?    @db.NVarChar(1000)
+  evidenceText  String     @db.NVarChar(Max)
+  resultJson    String     @db.NVarChar(Max)
+  modelId       String     @db.NVarChar(120)
+  createdById   String
+  createdAt     DateTime   @default(now())
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([submissionId, createdAt])
 }
 
 model SubmissionAuthor {
@@ -109,8 +127,8 @@ model SubmissionAuthor {
   affiliation     String?
   isCorresponding Boolean    @default(false)
   order           Int
-  submission      Submission @relation(fields: [submissionId], references: [id])
-  user            User?      @relation(fields: [userId], references: [id])
+  submission      Submission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user            User?      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model Revision {
@@ -124,24 +142,25 @@ model Revision {
 }
 
 model Review {
-  id                   String          @id @default(cuid())
+  id                   String    @id @default(cuid())
   submissionId         String
   reviewerId           String
-  round                Int             @default(1)
-  decision             ReviewDecision?
-  confidentialComments String?
-  commentsToAuthor     String?
+  round                Int       @default(1)
+  decision             String?
+  confidentialComments String?   @db.NVarChar(Max)
+  commentsToAuthor     String?   @db.NVarChar(Max)
   recommendation       String?
-  scores               Json?
-  isComplete           Boolean         @default(false)
-  invitationStatus     String          @default("PENDING")
-  invitationToken      String?         @unique
+  scores               String?   @db.NVarChar(Max)  // JSON stored as string
+  isComplete           Boolean   @default(false)
+  invitationStatus     String    @default("PENDING")
+  invitationToken      String?   @unique
   dueDate              DateTime?
   completedAt          DateTime?
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
-  reviewer             User            @relation(fields: [reviewerId], references: [id])
-  submission           Submission      @relation(fields: [submissionId], references: [id])
+  lastRemindedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  reviewer             User      @relation(fields: [reviewerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  submission           Submission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([submissionId])
   @@index([reviewerId])
@@ -151,40 +170,38 @@ model SubmissionEvent {
   id           String     @id @default(cuid())
   submissionId String
   eventType    String
-  description  String
+  description  String     @db.NVarChar(Max)
   actorId      String?
-  metadata     Json?
+  metadata     String?    @db.NVarChar(Max)  // JSON stored as string
   createdAt    DateTime   @default(now())
   submission   Submission @relation(fields: [submissionId], references: [id])
 }
 
 model Article {
-  id            String                   @id @default(cuid())
-  submissionId  String                   @unique
+  id            String          @id @default(cuid())
+  submissionId  String          @unique
   title         String
-  abstract      String
-  keywords      String[]
-  articleType   ArticleType
-  doi           String?                  @unique
+  abstract      String          @db.NVarChar(Max)
+  keywords      String          @default("") @db.NVarChar(Max)  // JSON array stored as string
+  articleType   String
+  doi           String?         @unique
   pdfUrl        String
   htmlUrl       String?
   thumbnailUrl  String?
-  viewCount     Int                      @default(0)
-  downloadCount Int                      @default(0)
-  citationCount Int                      @default(0)
+  viewCount     Int             @default(0)
+  downloadCount Int             @default(0)
+  citationCount Int             @default(0)
   clusterId     String?
   issueId       String?
-  publishedAt   DateTime                 @default(now())
-  createdAt     DateTime                 @default(now())
-  updatedAt     DateTime                 @updatedAt
-  searchVector  Unsupported("tsvector")?
-  cluster       ResearchCluster?         @relation(fields: [clusterId], references: [id])
-  issue         Issue?                   @relation(fields: [issueId], references: [id])
-  submission    Submission               @relation(fields: [submissionId], references: [id])
+  publishedAt   DateTime        @default(now())
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  cluster       ResearchCluster? @relation(fields: [clusterId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  issue         Issue?          @relation(fields: [issueId], references: [id])
+  submission    Submission      @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   authors       ArticleAuthor[]
   citations     Citation[]
 
-  @@index([searchVector], type: Gin)
   @@index([clusterId])
   @@index([issueId])
   @@index([publishedAt])
@@ -206,7 +223,7 @@ model ArticleAuthor {
 model Citation {
   id        String  @id @default(cuid())
   articleId String
-  raw       String
+  raw       String  @db.NVarChar(Max)
   doi       String?
   article   Article @relation(fields: [articleId], references: [id])
 }
@@ -216,12 +233,12 @@ model EditorialBoardMember {
   name        String
   title       String
   affiliation String
-  bio         String?
+  bio         String?  @db.NVarChar(Max)
   photoUrl    String?
   role        String
   email       String?
   orcidId     String?
-  expertise   String[]
+  expertise   String   @default("") @db.NVarChar(Max)  // JSON array stored as string
   sortOrder   Int      @default(0)
   isActive    Boolean  @default(true)
 }
@@ -238,7 +255,7 @@ model SectionEditorArea {
 model Announcement {
   id          String    @id @default(cuid())
   title       String
-  body        String
+  body        String    @db.NVarChar(Max)
   type        String    @default("general")
   isPublished Boolean   @default(false)
   publishedAt DateTime?
@@ -249,8 +266,8 @@ model Announcement {
 model CallForPapers {
   id           String   @id @default(cuid())
   title        String
-  description  String
-  guestEditors String[]
+  description  String   @db.NVarChar(Max)
+  guestEditors String   @default("") @db.NVarChar(Max)  // JSON array stored as string
   deadline     DateTime
   isActive     Boolean  @default(true)
   clusterId    String?
@@ -263,12 +280,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String?
-  access_token      String?
+  refresh_token     String? @db.NVarChar(Max)
+  access_token      String? @db.NVarChar(Max)
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String?
+  id_token          String? @db.NVarChar(Max)
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -291,46 +308,15 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-enum UserRole {
-  VISITOR
-  AUTHOR
-  REVIEWER
-  SECTION_EDITOR
-  EDITOR_IN_CHIEF
-  ADMIN
-}
+model EmailDelivery {
+  id            String    @id @default(cuid())
+  payload       String    @db.NVarChar(Max)
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lockedUntil   DateTime?
+  sentAt        DateTime?
+  failedAt      DateTime?
+  createdAt     DateTime  @default(now())
 
-enum SubmissionStatus {
-  DRAFT
-  SUBMITTED
-  DESK_REVIEW
-  IN_REVIEW
-  REVISION_REQUESTED
-  ACCEPTED
-  REJECTED
-  PUBLISHED
-  WITHDRAWN
-}
-
-enum ReviewDecision {
-  ACCEPT
-  MINOR_REVISION
-  MAJOR_REVISION
-  REJECT
-}
-
-enum ArticleType {
-  RESEARCH_ARTICLE
-  REVIEW_ARTICLE
-  SHORT_COMMUNICATION
-  CASE_STUDY
-  TECHNICAL_NOTE
-  EDITORIAL
-}
-
-enum IssueStatus {
-  UPCOMING
-  OPEN
-  PUBLISHED
-  ARCHIVED
+  @@index([sentAt, failedAt, nextAttemptAt])
 }

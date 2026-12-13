@@ -8,6 +8,11 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
+/artifacts/readiness/
+/deployment-package
+*.rar
 
 # next.js
 /.next/
@@ -39,3 +44,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# credentials & temp scripts
+*.csv
+scripts/temp-*
+
+# Local citation-model weights and runtime caches
+/.citation-ai-cache/
+/services/citation-ai/.venv/
+/services/citation-ai/__pycache__/
+/.citation-ai/
+/.local-data/
+/generated/prisma-local/
+/prisma/schema.local.prisma
+/services/citation-ai/test_tmp/

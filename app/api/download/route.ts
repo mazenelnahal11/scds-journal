@@ -1,22 +1,5 @@
-import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { getDownloadUrl } from "@/lib/storage";
-
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const key = searchParams.get("key");
-
-  if (!key) {
-    return NextResponse.json({ error: "Missing key parameter" }, { status: 400 });
-  }
-
-  try {
-    const url = await getDownloadUrl(key);
-    return NextResponse.redirect(url);
-  } catch (error) {
-    console.error("Error generating download link:", error);
-    return NextResponse.json(
-      { error: "Failed to generate download link" },
-      { status: 500 }
-    );
-  }
-}
+import { createDownloadHandler } from "@/lib/download-handler";
+export const GET = createDownloadHandler({ db, getSession: async () => auth(), sign: getDownloadUrl });

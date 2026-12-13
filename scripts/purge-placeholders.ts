@@ -43,7 +43,7 @@ function backup() {
     const branchName = `release/purge-backup-${Date.now()}`;
     execSync(`git checkout -b ${branchName}`);
     console.log(`Created backup branch: ${branchName}`);
-  } catch (e) {
+  } catch {
     console.warn('Git backup failed. Ensure git is initialized and working.');
   }
 }
@@ -55,11 +55,11 @@ async function main() {
   if (mode === 'EXECUTE') backup();
 
   const files = TARGET_DIRS.flatMap(dir => fs.existsSync(dir) ? getFiles(dir) : []);
-  const report: any = { deleted: [], flagged: [] };
+  const report: { deleted: { file: string; content: string; type: string }[]; flagged: { file: string; content: string; type: string }[] } = { deleted: [], flagged: [] };
 
   files.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
-    let original = content;
+
     let fileChanged = false;
 
     // High Confidence Purge
@@ -94,13 +94,13 @@ async function main() {
 
   if (report.deleted.length > 0) {
     console.log('\n--- High Confidence Artifacts ---');
-    report.deleted.slice(0, 20).forEach((d: any) => console.log(`[PURGE] ${d.file}: ${d.content}`));
+    report.deleted.slice(0, 20).forEach((d) => console.log(`[PURGE] ${d.file}: ${d.content}`));
     if (report.deleted.length > 20) console.log('... and more.');
   }
 
   if (report.flagged.length > 0) {
     console.log('\n--- Medium Confidence (Manual Review Required) ---');
-    report.flagged.forEach((f: any) => console.log(`[FLAG] ${f.file}: ${f.content}`));
+    report.flagged.forEach((f) => console.log(`[FLAG] ${f.file}: ${f.content}`));
   }
 
   if (mode === 'DRY_RUN') {

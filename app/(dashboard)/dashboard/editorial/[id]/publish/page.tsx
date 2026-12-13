@@ -1,15 +1,18 @@
 "use client";
+import { notify } from "@/components/ui/feedback";
 
 import React, { useState } from "react";
+import { useParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { ArrowLeft, Rocket, CheckCircle, FileText, Link as LinkIcon, Book } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export default function PublishArticlePage({ params }: { params: { id: string } }) {
+export default function PublishArticlePage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const { data: submission, isLoading } = trpc.submissions.getById.useQuery({ id: params.id });
-  const { data: issues } = trpc.issues.getAll.useQuery();
+  const { data: issues } = trpc.issues.getForPublication.useQuery();
   const publishMutation = trpc.editorial.publishArticle.useMutation();
 
   const [doi, setDoi] = useState("");
@@ -25,17 +28,17 @@ export default function PublishArticlePage({ params }: { params: { id: string } 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await publishMutation.mutateAsync({
+      const published = await publishMutation.mutateAsync({
         submissionId: submission.id,
         doi: doi || undefined,
         issueId: issueId || undefined,
         pdfUrl: pdfUrl || submission.manuscriptUrl || "",
       });
-      alert("Article Published Successfully!");
-      router.push(`/article/${doi || submission.id}`); // redirect to public article view
+      notify("Article published successfully.", "success");
+      router.push(`/article/${encodeURIComponent(published.doi || published.id)}`);
     } catch (err) {
        console.error("Publish error:", err);
-       alert("Failed to publish the article. Check network logs.");
+       notify("Failed to publish the article. Please try again.");
     }
   };
 
@@ -68,29 +71,29 @@ export default function PublishArticlePage({ params }: { params: { id: string } 
          </div>
 
          <form onSubmit={handlePublish} className="p-6 md:p-8 flex flex-col gap-6">
-            
+
             <div className="flex flex-col gap-1">
-              <label className="input-label flex items-center gap-2"><LinkIcon className="w-4 h-4 text-secondary"/> Digital Object Identifier (DOI)</label>
-              <input 
-                type="text" 
-                className="input-field" 
-                placeholder="10.1234/scds.2024.xyz"
+              <label className="input-label flex items-center gap-2"><LinkIcon className="w-4 h-4 text-secondary"/> Digital Object Identifier (DOI, optional)</label>
+              <input
+                type="text"
+                className="input-field"
+                placeholder="Enter the registered DOI"
+                aria-label="Registered DOI"
                 value={doi}
                 onChange={e => setDoi(e.target.value)}
-                required
               />
-              <span className="text-[10px] text-text-muted mt-1">Leave the URL prefix out. Use only the Crossref DOI.</span>
+              <span className="text-[10px] text-text-muted mt-1">Enter a registered DOI, or leave this field blank to publish using the article link.</span>
             </div>
 
             <div className="flex flex-col gap-1">
               <label className="input-label flex items-center gap-2"><Book className="w-4 h-4 text-secondary"/> Assign to Issue</label>
-              <select 
+              <select
+                aria-label="Publication issue"
                 className="input-field py-2"
                 value={issueId}
                 onChange={e => setIssueId(e.target.value)}
-                required
               >
-                <option value="" disabled>Select an Issue...</option>
+                <option value="">Online first — assign an issue later</option>
                 {issues?.map(issue => (
                    <option key={issue.id} value={issue.id}>
                      Volume {issue.volume.number}, Issue {issue.number} — {issue.title}
@@ -101,14 +104,15 @@ export default function PublishArticlePage({ params }: { params: { id: string } 
 
             <div className="flex flex-col gap-1">
               <label className="input-label flex items-center gap-2"><FileText className="w-4 h-4 text-secondary"/> Formatted Production PDF (URL)</label>
-              <input 
-                type="text" 
-                className="input-field" 
+              <input
+                type="text"
+                className="input-field"
                 placeholder="https://... / leave blank to use originally uploaded manuscript"
+                aria-label="Production PDF URL"
                 value={pdfUrl}
                 onChange={e => setPdfUrl(e.target.value)}
               />
-              <span className="text-[10px] text-text-muted mt-1">If blank, the system will use the author's originally uploaded PDF layout.</span>
+              <span className="text-[10px] text-text-muted mt-1">If blank, the system will use the author&apos;s originally uploaded PDF layout.</span>
             </div>
 
             <div className="mt-8 pt-6 border-t border-surface-dim flex justify-end">

@@ -15,7 +15,7 @@ The **SCDS Journal** is a professional, peer-reviewed academic platform built sp
 - **Database**: PostgreSQL with Prisma ORM
 - **Auth**: NextAuth.js v5 (auth.js)
 - **Styling**: Tailwind CSS & Framer Motion
-- **Email**: Resend
+- **Email**: University SMTP / Microsoft 365
 - **Storage**: AWS S3 Compatible
 
 ## 🚀 Quick Start

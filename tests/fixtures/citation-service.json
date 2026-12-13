@@ -1,0 +1,123 @@
+{
+  "fixture_kind": "synthetic_contract_fixture_not_model_quality_evidence",
+  "payload": {
+    "request_id": "fixture-request",
+    "claim": "The synthetic treatment changes the measured outcome.",
+    "evidence": "Alpha \ud83e\uddec treatment changes the measured outcome in this synthetic fixture. Beta control confirms the difference. Context remains necessary."
+  },
+  "response": {
+    "schema_version": "2",
+    "request_id": "fixture-request",
+    "model_id": "badya-citation-dual-qwen42e3-int8-v1",
+    "artifact_id": "c617eed3f113827d48fb2e4fbd18c442bc0f7432ce90780cacb036fc6ffa6e14",
+    "source_sha256": "2e1501417ea9045660711dd01b54120d6eab782920ab06c4e36a28d73c5710b0",
+    "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+    "citation_member": "42_selected",
+    "training_artifact_id": "4ff0f0a1fa823d6ef8adf7d9767b931c373890fd3fd400cea6f2316bd5b5319b",
+    "relation": {
+      "verdict": "SUPPORT",
+      "probabilities": {
+        "SUPPORT": 0.92,
+        "CONTRADICT": 0.05,
+        "NOINFO": 0.03
+      },
+      "confidence": 0.92,
+      "temperature": 1.2186160697633026
+    },
+    "citation_validity": {
+      "verdict": "ACCURATE",
+      "probabilities": {
+        "NOT_ACCURATE": 0.3,
+        "ACCURATE": 0.7
+      },
+      "confidence": 0.7,
+      "temperature": 2.888043075391505,
+      "answer_token_mass": 0.95
+    },
+    "flags": [
+      "LOW_CITATION_CONFIDENCE"
+    ],
+    "recommended_action": "REVIEW_FLAGGED",
+    "explanation": {
+      "method": "leave_one_contiguous_fragment_group_out",
+      "offset_encoding": "UTF-16",
+      "relation_influential_spans": [
+        {
+          "start_utf16": 0,
+          "end_utf16": 74,
+          "text": "Alpha \ud83e\uddec treatment changes the measured outcome in this synthetic fixture.",
+          "target_probability_drop": 0.1
+        },
+        {
+          "start_utf16": 75,
+          "end_utf16": 112,
+          "text": "Beta control confirms the difference.",
+          "target_probability_drop": 0.1
+        }
+      ],
+      "citation_influential_spans": [
+        {
+          "start_utf16": 0,
+          "end_utf16": 74,
+          "text": "Alpha \ud83e\uddec treatment changes the measured outcome in this synthetic fixture.",
+          "target_probability_drop": 0.1,
+          "omitted_probabilities": [
+            0.4,
+            0.6
+          ]
+        },
+        {
+          "start_utf16": 75,
+          "end_utf16": 112,
+          "text": "Beta control confirms the difference.",
+          "target_probability_drop": 0.05,
+          "omitted_probabilities": [
+            0.35,
+            0.65
+          ]
+        }
+      ],
+      "citation_deletion_measurements": [
+        {
+          "start_utf16": 0,
+          "end_utf16": 74,
+          "text": "Alpha \ud83e\uddec treatment changes the measured outcome in this synthetic fixture.",
+          "target_probability_drop": 0.1,
+          "omitted_probabilities": [
+            0.4,
+            0.6
+          ]
+        },
+        {
+          "start_utf16": 75,
+          "end_utf16": 112,
+          "text": "Beta control confirms the difference.",
+          "target_probability_drop": 0.05,
+          "omitted_probabilities": [
+            0.35,
+            0.65
+          ]
+        }
+      ],
+      "source_fragment_count": 2,
+      "warning": "Synthetic deletion values for contract regression only.",
+      "relation_interventions": 2,
+      "citation_interventions": 2,
+      "interventions": 4
+    },
+    "capabilities": {
+      "relation": true,
+      "citation_validity": true,
+      "answer_order_audit": false,
+      "reference_identity_verification": false
+    },
+    "scope": "Synthetic mechanics fixture; not a measured model result.",
+    "timing": {
+      "primary_ms": 10,
+      "explanation_ms": 20,
+      "relation_total_ms": 15,
+      "citation_total_ms": 15,
+      "total_ms": 30
+    }
+  }
+}

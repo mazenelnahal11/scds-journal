@@ -1,5 +1,9 @@
 # 📚 SCDS Journal — Complete Project Guide
 
+> **Deployment update:** The application now uses SQL Server. Read [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md) for current setup, security/workflow rules, migrations, scheduling, and validation status. Historical setup instructions below should be read with that update.
+
+> **Presentation update:** The current app uses patched Next.js 15 and React 19, bundles its fonts locally, and presents AI citation auditing as a research concept. Read [TEST_CASES.md](TEST_CASES.md) for the local setup, test commands and presentation walkthrough.
+
 Welcome to the definitive guide for the **SCDS Journal** platform. This document serves as a comprehensive resource for developers, editors, and administrators, covering everything from the technical architecture to the end-user functional workflows.
 
 ---
@@ -34,19 +38,19 @@ The platform is built on the **T3 Stack** philosophy: end-to-end typesafety and 
 ### The Stack:
 - **Frontend**: [Next.js 14](https://nextjs.org/) (App Router)
 - **API**: [tRPC v11](https://trpc.io/) (E2E Typesafety)
-- **Database**: [PostgreSQL 16](https://www.postgresql.org/) via [Prisma ORM](https://www.prisma.io/)
+- **Database**: [Microsoft SQL Server](https://www.postgresql.org/) via [Prisma ORM](https://www.prisma.io/)
 - **Authentication**: [NextAuth.js v5](https://authjs.dev/) (Beta 25)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [Framer Motion](https://www.framer.com/motion/)
 - **Storage**: [AWS S3 SDK](https://aws.amazon.com/s3/) (S3/MinIO compatible)
-- **Email**: [Resend](https://resend.com/)
+- **Email**: University SMTP / Microsoft 365
 
 ### Component Architecture:
 ```mermaid
 graph TD
     Client[Next.js Client Components] -->|tRPC Queries/Mutations| Server[tRPC API Layer]
-    Server -->|Prisma Client| DB[(PostgreSQL)]
+    Server -->|Prisma Client| DB[(SQL Server)]
     Server -->|Presigned URLs| S3[S3/MinIO Storage]
-    Server -->|SMTP/API| Email[Resend Service]
+    Server -->|SMTP/API| Email[University SMTP]
     Auth[NextAuth.js] --- Server
 ```
 
@@ -168,7 +172,7 @@ For production, use the `docker-compose.prod.yml` file. This setup optimizes for
 - **Persistence**: Managed volumes for database and file data.
 
 ### 🔒 Security Checkpoint
-- **Middleware**: All `/dashboard/*` routes are protected via NextAuth.js middleware.
+- **Middleware**: All `/dashboard/*` routes are protected by the authenticated server layout and API permission checks.
 - **TRPC Context**: Every procedure checks `ctx.session` before execution.
 - **S3 ACLs**: Manuscript buckets are private; articles in the `/public` path are CDN-cached.
 

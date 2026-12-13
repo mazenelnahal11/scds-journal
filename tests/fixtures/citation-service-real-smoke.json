@@ -1,0 +1,166 @@
+{
+  "fixture_kind": "recorded_real_model_http_protocol_smoke",
+  "warning": "Three deterministic public cases validate compatibility, not accuracy. No perturbed-input gold labels or correctness claims.",
+  "input_zip_sha256": "a57c5dbb5be9db20371bb40ce23dc113f0275cd7c1908f63bf7144ea4454e4d9",
+  "dataset": {
+    "url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+    "archive_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+    "file_sha256": {
+      "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+      "claims_test.jsonl": "558930d75215c73f84a28fe538307d6d397c9de1ec7239514cf45f80d75d2ca3",
+      "claims_train.jsonl": "f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0",
+      "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62"
+    },
+    "license": {
+      "claims_and_annotations": "CC BY 4.0",
+      "abstracts": "ODC-By 1.0"
+    },
+    "license_source": "https://github.com/allenai/scifact/blob/68b98a56d93e0f9da0d2aab4e6c3294699a0f72e/LICENSE.md"
+  },
+  "records": [
+    {
+      "public_dataset_pair_id": "1382:17755060",
+      "payload": {
+        "request_id": "smoke-1382:17755060",
+        "claim": "aPKCz causes tumour enhancement by affecting glutamine metabolism.",
+        "evidence": "Tumor cells have high-energetic and anabolic needs and are known to adapt their metabolism to be able to survive and keep proliferating under conditions of nutrient stress. We show that PKCζ deficiency promotes the plasticity necessary for cancer cells to reprogram their metabolism to utilize glutamine through the serine biosynthetic pathway in the absence of glucose. PKCζ represses the expression of two key enzymes of the pathway, PHGDH and PSAT1, and phosphorylates PHGDH at key residues to inhibit its enzymatic activity. Interestingly, the loss of PKCζ in mice results in enhanced intestinal tumorigenesis and increased levels of these two metabolic enzymes, whereas patients with low levels of PKCζ have a poor prognosis. Furthermore, PKCζ and caspase-3 activities are correlated with PHGDH levels in human intestinal tumors. Taken together, this demonstrates that PKCζ is a critical metabolic tumor suppressor in mouse and human cancer."
+      },
+      "response": {
+        "schema_version": "1",
+        "request_id": "smoke-1382:17755060",
+        "model_id": "badya-citation-kev08b-fit733-s2400785-e1",
+        "artifact_id": "9f36dec6beb0cd8ad82dc19bbbfe82d9519df1c4a3708be3684521bc2d76430e",
+        "source_sha256": "a2f0cb4e38cba45fff5d04c0615588bdea772a326409384c3b8885bc93d83b6b",
+        "verdict": "SUPPORT",
+        "probabilities": {
+          "SUPPORT": 0.7366656189023976,
+          "CONTRADICT": 0.013859743283033204,
+          "NOINFO": 0.2494746378145692
+        },
+        "confidence": 0.7366656189023976,
+        "calibration_temperature": 1.1408584189623343,
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "order_audit": {
+          "orders_tested": 6,
+          "canonical_agreement_count": 6,
+          "disagreement": false
+        },
+        "influential_spans": [
+          {
+            "start_utf16": 0,
+            "end_utf16": 172,
+            "text": "Tumor cells have high-energetic and anabolic needs and are known to adapt their metabolism to be able to survive and keep proliferating under conditions of nutrient stress.",
+            "target_probability_drop": 0.11413507017652202
+          },
+          {
+            "start_utf16": 173,
+            "end_utf16": 370,
+            "text": "We show that PKCζ deficiency promotes the plasticity necessary for cancer cells to reprogram their metabolism to utilize glutamine through the serine biosynthetic pathway in the absence of glucose.",
+            "target_probability_drop": 0.27926958704165555
+          }
+        ]
+      },
+      "warning": "Transport/protocol smoke, not a benchmark or journal-manuscript assessment. Text splitting differs from dataset sentence annotation."
+    },
+    {
+      "public_dataset_pair_id": "873:1180972",
+      "payload": {
+        "request_id": "smoke-873:1180972",
+        "claim": "Obesity is determined solely by environmental factors.",
+        "evidence": "An adoption study of genetic effects on obesity in adulthood was carried out in which adoptees separated from their natural parents very early in life were compared with their biological full and half siblings reared by their natural parents. The adoptees represented four groups who by sampling from a larger population were categorised as either thin, medium weight, overweight, or obese. Weight and height were obtained for 115 full siblings of 57 adoptees and for 850 half siblings of 341 adoptees. In full siblings body mass index (kg/m2) significantly increased with weight of the adoptees. Body mass index of the half siblings showed a steady but weaker increase across the four weight groups of adoptees. There were no significant interactions with sex of the adoptees, sex of the siblings, or (for the half siblings) sex of the common parent. In contrast with the findings in half siblings and (previously) the natural parents there was a striking, significant increase in body mass index between full siblings of overweight and obese adoptees. The degree of fatness in adults living in the same environment appears to be influenced by genetic factors independent of sex, which may include polygenic as well as major gene effects on obesity."
+      },
+      "response": {
+        "schema_version": "1",
+        "request_id": "smoke-873:1180972",
+        "model_id": "badya-citation-kev08b-fit733-s2400785-e1",
+        "artifact_id": "9f36dec6beb0cd8ad82dc19bbbfe82d9519df1c4a3708be3684521bc2d76430e",
+        "source_sha256": "2cccf5ac7e5006428549053db726692a830ab3cc203a60d3933b69020596ba74",
+        "verdict": "CONTRADICT",
+        "probabilities": {
+          "SUPPORT": 0.006986469057527787,
+          "CONTRADICT": 0.9080917420255797,
+          "NOINFO": 0.08492178891689253
+        },
+        "confidence": 0.9080917420255797,
+        "calibration_temperature": 1.1408584189623343,
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "order_audit": {
+          "orders_tested": 6,
+          "canonical_agreement_count": 6,
+          "disagreement": false
+        },
+        "influential_spans": [
+          {
+            "start_utf16": 0,
+            "end_utf16": 242,
+            "text": "An adoption study of genetic effects on obesity in adulthood was carried out in which adoptees separated from their natural parents very early in life were compared with their biological full and half siblings reared by their natural parents.",
+            "target_probability_drop": 0.07407310918234955
+          },
+          {
+            "start_utf16": 243,
+            "end_utf16": 390,
+            "text": "The adoptees represented four groups who by sampling from a larger population were categorised as either thin, medium weight, overweight, or obese.",
+            "target_probability_drop": 0.019490173425870783
+          },
+          {
+            "start_utf16": 1054,
+            "end_utf16": 1250,
+            "text": "The degree of fatness in adults living in the same environment appears to be influenced by genetic factors independent of sex, which may include polygenic as well as major gene effects on obesity.",
+            "target_probability_drop": 0.06184010004468432
+          }
+        ]
+      },
+      "warning": "Transport/protocol smoke, not a benchmark or journal-manuscript assessment. Text splitting differs from dataset sentence annotation."
+    },
+    {
+      "public_dataset_pair_id": "478:14767844",
+      "payload": {
+        "request_id": "smoke-478:14767844",
+        "claim": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+        "evidence": "Calcium influx is crucial for T cell activation and differentiation. The detailed regulation of this process remains unclear. We report here that golli protein, an alternatively spliced product of the myelin basic protein gene, plays a critical role in regulating calcium influx in T cells. Golli-deficient T cells were hyperproliferative and showed enhanced calcium entry upon T cell receptor stimulation. We further found that golli regulates calcium influx in T cells through the inhibition of the store depletion-induced calcium influx. Mutation of the myristoylation site on golli disrupted its association with the plasma membrane and reversed its inhibitory action on Ca2+ influx, indicating that membrane association of golli was essential for its inhibitory action. These results indicate that golli functions in a unique way to regulate T cell activation through a mechanism involving the modulation of the calcium homeostasis."
+      },
+      "response": {
+        "schema_version": "1",
+        "request_id": "smoke-478:14767844",
+        "model_id": "badya-citation-kev08b-fit733-s2400785-e1",
+        "artifact_id": "9f36dec6beb0cd8ad82dc19bbbfe82d9519df1c4a3708be3684521bc2d76430e",
+        "source_sha256": "2e43fcccf56a369702843b2878a0311841dc298e749f8711261852aab4ea5e20",
+        "verdict": "NOINFO",
+        "probabilities": {
+          "SUPPORT": 0.35237697760695863,
+          "CONTRADICT": 0.04770532113622867,
+          "NOINFO": 0.5999177012568128
+        },
+        "confidence": 0.5999177012568128,
+        "calibration_temperature": 1.1408584189623343,
+        "source_status": "EDITOR_SUPPLIED_UNVERIFIED",
+        "order_audit": {
+          "orders_tested": 6,
+          "canonical_agreement_count": 6,
+          "disagreement": false
+        },
+        "influential_spans": [
+          {
+            "start_utf16": 126,
+            "end_utf16": 290,
+            "text": "We report here that golli protein, an alternatively spliced product of the myelin basic protein gene, plays a critical role in regulating calcium influx in T cells.",
+            "target_probability_drop": 0.10501597233198795
+          },
+          {
+            "start_utf16": 407,
+            "end_utf16": 540,
+            "text": "We further found that golli regulates calcium influx in T cells through the inhibition of the store depletion-induced calcium influx.",
+            "target_probability_drop": 0.09206833076299725
+          },
+          {
+            "start_utf16": 541,
+            "end_utf16": 774,
+            "text": "Mutation of the myristoylation site on golli disrupted its association with the plasma membrane and reversed its inhibitory action on Ca2+ influx, indicating that membrane association of golli was essential for its inhibitory action.",
+            "target_probability_drop": 0.042284071119821354
+          }
+        ]
+      },
+      "warning": "Transport/protocol smoke, not a benchmark or journal-manuscript assessment. Text splitting differs from dataset sentence annotation."
+    }
+  ]
+}

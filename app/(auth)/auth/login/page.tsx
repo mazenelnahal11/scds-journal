@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { getProviders, signIn } from "next-auth/react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +11,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    getProviders().then((providers) => setGoogleEnabled(!!providers?.google)).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,15 +33,19 @@ export default function LoginPage() {
       if (result?.error) {
         if (result.error === "EMAIL_NOT_VERIFIED") {
           setError("Please verify your email address before signing in. Check your inbox for the verification link.");
+        } else if (result.error === "RATE_LIMITED") {
+          setError("Too many login attempts. Your account has been temporarily locked for 15 minutes. Please try again later.");
+        } else if (result.error === "ACCOUNT_DEACTIVATED") {
+          setError("Your account has been deactivated. Please contact the editorial office.");
         } else {
-          setError("Invalid email or password");
+          setError("Invalid email or password.");
         }
         setIsLoading(false);
       } else {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       setError("An unexpected error occurred. Please try again.");
       setIsLoading(false);
     }
@@ -70,7 +80,7 @@ export default function LoginPage() {
             placeholder="name@institution.edu"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            disabled={isLoading}
+            disabled={isLoading || !ready}
           />
         </div>
 
@@ -94,13 +104,13 @@ export default function LoginPage() {
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            disabled={isLoading}
+            disabled={isLoading || !ready}
           />
         </div>
 
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || !ready}
           className="btn btn-primary w-full"
         >
           {isLoading ? "Signing in..." : "Sign In"}
@@ -108,7 +118,7 @@ export default function LoginPage() {
       </form>
 
       {/* Optional Google SSO per spec */}
-      <div className="mt-8">
+      {googleEnabled && <div className="mt-8">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-surface-dim"></div>
@@ -145,7 +155,7 @@ export default function LoginPage() {
           </svg>
           Google
         </button>
-      </div>
+      </div>}
 
       <p className="text-center text-sm text-text-secondary mt-8">
         Don&apos;t have an account?{" "}
