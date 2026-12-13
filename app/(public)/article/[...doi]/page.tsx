@@ -65,6 +65,14 @@ export default async function ArticleDetailPageServer({ params }: Props) {
     );
   if (!article) notFound();
 
+  const canonicalArticleUrl = new URL(
+    `/article/${encodeURIComponent(article.doi || article.id)}`,
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  ).toString();
+  const articleLink = article.doi
+    ? `https://doi.org/${article.doi}`
+    : canonicalArticleUrl;
+
   // Generate Google Scholar JSON-LD Schema
   const jsonLd = {
     "@context": "https://schema.org",
@@ -76,8 +84,8 @@ export default async function ArticleDetailPageServer({ params }: Props) {
       "@type": "Organization",
       name: "School of Computing and Data Science, Badya University",
     },
-    identifier: article.doi,
-    url: new URL(`/article/${encodeURIComponent(article.doi || article.id)}`, process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString(),
+    identifier: article.doi || undefined,
+    url: canonicalArticleUrl,
     author: article.authors.map((author) => ({
       "@type": "Person",
       name: author.name,
@@ -114,7 +122,7 @@ export default async function ArticleDetailPageServer({ params }: Props) {
           </Link>
           <ChevronRight className="w-4 h-4 mx-2 text-surface-dim/60" />
           <span className="truncate max-w-[200px] text-text-secondary">
-            {article.doi}
+            {article.doi || "Article"}
           </span>
         </div>
       </div>
@@ -128,8 +136,9 @@ export default async function ArticleDetailPageServer({ params }: Props) {
                   {article.articleType.replace(/_/g, " ")}
                 </span>
                 <span className="tag bg-surface-dim border-none !text-xs font-work">
-                  Vol {article.issue?.volume.number || "X"}, Issue{" "}
-                  {article.issue?.number || "X"}
+                  {article.issue
+                    ? `Vol ${article.issue.volume.number}, Issue ${article.issue.number}`
+                    : "Online first"}
                 </span>
                 <span className="text-sm font-medium text-text-muted">
                   Published:{" "}
@@ -208,7 +217,7 @@ export default async function ArticleDetailPageServer({ params }: Props) {
                 articleId={article.id}
                 pdfUrl={article.pdfUrl}
                 title={article.title}
-                citation={`${article.authors.map((author) => author.name).join(", ")} (${article.publishedAt.getFullYear()}). ${article.title}. SCDS Journal. ${article.doi ? `https://doi.org/${article.doi}` : ""}`}
+                citation={`${article.authors.map((author) => author.name).join(", ")} (${article.publishedAt.getFullYear()}). ${article.title}. SCDS Journal. ${articleLink}`}
               />
 
               {/* Metrics */}
@@ -249,15 +258,15 @@ export default async function ArticleDetailPageServer({ params }: Props) {
 
               <div className="bg-surface-dim p-5 rounded sharp border border-surface-dim/40 break-words">
                 <h3 className="font-work font-bold text-[10px] uppercase tracking-wider text-text-muted mb-1">
-                  Digital Object Identifier (DOI)
+                  {article.doi ? "Digital Object Identifier (DOI)" : "Article link"}
                 </h3>
                 <a
-                  href={`https://doi.org/${article.doi}`}
+                  href={articleLink}
                   target="_blank"
                   rel="noreferrer"
                   className="text-secondary hover:underline body-sm font-medium"
                 >
-                  https://doi.org/{article.doi}
+                  {articleLink}
                 </a>
               </div>
             </div>
