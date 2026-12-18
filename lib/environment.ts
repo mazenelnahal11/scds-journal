@@ -1,4 +1,4 @@
-import { smtpConfiguration } from "./mail-config";
+import { emailConfiguration } from "./mail-config";
 import { localMode } from "./local-mode";
 import { emailDeliveryEnabled } from "./email-policy";
 
@@ -45,10 +45,10 @@ export function configurationErrors(env: Record<string, string | undefined>) {
     if (!env[name]) errors.push(`${name} is required.`);
   try {
     if (!localProfile && emailDeliveryEnabled(env))
-    smtpConfiguration(env);
+      emailConfiguration(env);
   } catch (error) {
     errors.push(
-      error instanceof Error ? error.message : "Configure university SMTP.",
+      error instanceof Error ? error.message : "Configure university email.",
     );
   }
   return errors;

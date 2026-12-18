@@ -19,12 +19,12 @@ jobs:
       - run: python -m pip install pypdf==6.9.2
       - run: python -m unittest discover -s services/citation-ai -p "test_*.py"
       - run: npm audit --omit=dev --audit-level=high
-      - run: npm run build
+      - run: node scripts/render.mjs build
         env:
           DATABASE_URL: 'sqlserver://localhost:1433;database=scds_journal;user=sa;password=BuildOnly!123;encrypt=true;trustServerCertificate=true'
           NEXTAUTH_SECRET: 'build-only-secret-never-use-in-production-123456'
-          NEXT_PUBLIC_APP_URL: 'http://localhost:3000'
-          NEXTAUTH_URL: 'http://localhost:3000'
+          NEXT_PUBLIC_APP_URL: 'https://journal-ci.example.invalid'
+          NEXTAUTH_URL: 'https://journal-ci.example.invalid'
   integration:
     runs-on: ubuntu-latest
     services:

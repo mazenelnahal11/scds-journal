@@ -244,6 +244,7 @@ export default function SubmissionDetailPage() {
 /** Self-contained revision upload card */
 function RevisionUploadCard({ submissionId, onSuccess }: { submissionId: string; onSuccess: () => void }) {
   const [file, setFile] = useState<File | null>(null);
+  const [responseLetter, setResponseLetter] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadDone, setUploadDone] = useState(false);
 
@@ -256,26 +257,24 @@ function RevisionUploadCard({ submissionId, onSuccess }: { submissionId: string;
 
     setUploading(true);
     try {
-      // Step 1: Create revision record & get presigned upload URL
-      const { uploadUrl, revisionId } = await submitRevision.mutateAsync({ submissionId });
-
-      // Step 2: Upload file directly to S3/MinIO
-      const res = await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": "application/pdf" },
-      });
-
-      if (!res.ok) throw new Error("File upload failed");
-
-      // Step 3: Confirm upload with backend
+      if ([file, responseLetter].some((pdf) => pdf && (pdf.size <= 0 || pdf.size > 25 * 1024 * 1024))) {
+        throw new Error("Each PDF must be between 1 byte and 25 MB.");
+      }
+      const { uploadUrl, revisionId, responseLetterUploadUrl } = await submitRevision.mutateAsync({ submissionId, includeResponseLetter: !!responseLetter });
+      const upload = async (url: string, pdf: File) => {
+        const result = await fetch(url, { method: "PUT", body: pdf, headers: { "Content-Type": "application/pdf" } });
+        if (!result.ok) throw new Error(`Upload failed for ${pdf.name}.`);
+      };
+      await Promise.all([
+        upload(uploadUrl, file),
+        responseLetter && responseLetterUploadUrl ? upload(responseLetterUploadUrl, responseLetter) : undefined,
+      ]);
       await confirmUpload.mutateAsync({ submissionId, revisionId });
 
       setUploadDone(true);
       onSuccess();
     } catch (err) {
-      notify("Failed to upload revision. Please try again.");
-      console.error(err);
+      notify(err instanceof Error ? err.message : "Revision upload failed.");
     } finally {
       setUploading(false);
     }
@@ -310,6 +309,7 @@ function RevisionUploadCard({ submissionId, onSuccess }: { submissionId: string;
           <UploadCloud className="w-10 h-10 text-orange-400 mb-3" />
           <input
             type="file"
+            aria-label="Revised manuscript PDF"
             accept="application/pdf"
             onChange={(e) => setFile(e.target.files?.[0] || null)}
             className="block w-full text-sm text-text-muted file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-work file:font-bold file:uppercase file:bg-orange-600 file:text-white hover:file:bg-orange-700 cursor-pointer"
@@ -323,6 +323,11 @@ function RevisionUploadCard({ submissionId, onSuccess }: { submissionId: string;
             {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
           </div>
         )}
+
+        <label className="input-label mt-4 block">
+          Response letter PDF (optional)
+          <input type="file" accept="application/pdf" className="input-field mt-1" onChange={(event) => setResponseLetter(event.target.files?.[0] || null)} />
+        </label>
 
         <button
           type="submit"

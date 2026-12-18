@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { emailDeliveryEnabled } from "@/lib/email-policy";
 import { generateEmailHtml, sendEmail, escapeHtml } from "@/lib/email";
 import { addDays, subDays, isBefore } from "date-fns";
+import { ACTIVE_REVIEW_STATUSES } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -22,22 +23,30 @@ export async function GET(request: Request) {
   const summary = {
     pendingNotices: 0,
     overdueNotices: 0,
-    errors: [] as string[],
+    errors: 0,
+  };
+  const active = {
+    isComplete: false,
+    submission: { deletedAt: null, status: { in: ACTIVE_REVIEW_STATUSES } },
+    reviewer: { isActive: true, deletedAt: null },
+  };
+  const pending = {
+    ...active,
+    invitationStatus: "PENDING",
+    createdAt: { lte: subDays(now, 5) },
+    OR: [{ lastRemindedAt: null }, { lastRemindedAt: { lte: subDays(now, 7) } }],
+  };
+  const due = {
+    ...active,
+    invitationStatus: "ACCEPTED",
+    dueDate: { lte: addDays(now, 3) },
+    OR: [{ lastRemindedAt: null }, { lastRemindedAt: { lte: subDays(now, 5) } }],
   };
 
   try {
     // 1. Remind PENDING invitations older than 5 days
     const pendingReviews = await db.review.findMany({
-      where: {
-        invitationStatus: "PENDING",
-        createdAt: {
-          lte: subDays(now, 5), // Older than 5 days
-        },
-        OR: [
-          { lastRemindedAt: null },
-          { lastRemindedAt: { lte: subDays(now, 7) } }, // Or we reminded them 7 days ago and still pending
-        ],
-      },
+      where: pending,
       include: {
         reviewer: true,
         submission: true,
@@ -55,39 +64,22 @@ export async function GET(request: Request) {
       });
 
       try {
-        await db.$transaction(async tx => {
-        await sendEmail({
-          to: review.reviewer.email,
-          subject: "[SCDS Journal] Reminder: Review Invitation Pending",
-          html: emailHtml,
-        }, tx);
-        
-        await tx.review.update({
-          where: { id: review.id },
-          data: { lastRemindedAt: now },
-        });
+        const sent = await db.$transaction(async tx => {
+          const claim = await tx.review.updateMany({ where: { id: review.id, ...pending }, data: { lastRemindedAt: now } });
+          if (!claim.count) return false;
+          await sendEmail({ to: review.reviewer.email, subject: "[SCDS Journal] Reminder: Review Invitation Pending", html: emailHtml }, tx);
+          return true;
         });
 
-        summary.pendingNotices++;
-      } catch (err) {
-        summary.errors.push(`PendingReminderError(${review.id}): ${(err instanceof Error ? err.message : "Please try again.")}`);
+        if (sent) summary.pendingNotices++;
+      } catch {
+        summary.errors++;
       }
     }
 
     // 2. Remind ACCEPTED reviews where due date is within 3 days or already overdue
-    const targetDueRange = addDays(now, 3);
     const overdueReviews = await db.review.findMany({
-      where: {
-        invitationStatus: "ACCEPTED",
-        isComplete: false,
-        dueDate: {
-          lte: targetDueRange, // Due in next 3 days or overdue
-        },
-        OR: [
-          { lastRemindedAt: null },
-          { lastRemindedAt: { lte: subDays(now, 5) } }, // Don't remind more than once every 5 days
-        ],
-      },
+      where: due,
       include: {
         reviewer: true,
         submission: true,
@@ -111,26 +103,22 @@ export async function GET(request: Request) {
       });
 
       try {
-        await sendEmail({
-          to: review.reviewer.email,
-          subject: `[SCDS Journal] ${title}`,
-          html: emailHtml,
-        });
-        
-        await db.review.update({
-          where: { id: review.id },
-          data: { lastRemindedAt: now },
+        const sent = await db.$transaction(async (tx) => {
+          const claim = await tx.review.updateMany({ where: { id: review.id, ...due }, data: { lastRemindedAt: now } });
+          if (!claim.count) return false;
+          await sendEmail({ to: review.reviewer.email, subject: `[SCDS Journal] ${title}`, html: emailHtml }, tx);
+          return true;
         });
 
-        summary.overdueNotices++;
-      } catch (err) {
-        summary.errors.push(`OverdueReminderError(${review.id}): ${(err instanceof Error ? err.message : "Please try again.")}`);
+        if (sent) summary.overdueNotices++;
+      } catch {
+        summary.errors++;
       }
     }
 
-    return NextResponse.json({ success: true, summary });
+    return NextResponse.json({ success: summary.errors === 0, summary }, { status: summary.errors ? 503 : 200 });
 
-  } catch (err) {
-    return NextResponse.json({ success: false, error: (err instanceof Error ? err.message : "Please try again.") }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Reminder processing is temporarily unavailable." }, { status: 503 });
   }
 }

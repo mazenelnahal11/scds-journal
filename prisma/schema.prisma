@@ -193,6 +193,7 @@ model Article {
   citationCount Int             @default(0)
   clusterId     String?
   issueId       String?
+  issuePosition Int             @default(0)
   publishedAt   DateTime        @default(now())
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt

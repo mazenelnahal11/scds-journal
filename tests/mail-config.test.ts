@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { smtpConfiguration } from "../lib/mail-config";
+import { graphMailConfiguration, smtpConfiguration } from "../lib/mail-config";
+import { createGraphDelivery } from "../lib/graph-mail";
 import { registerSchema } from "../lib/validations/auth";
 import { configurationErrors } from "../lib/environment";
 
@@ -66,4 +67,32 @@ test("university SMTP password mode requires credentials and institutional sende
     () => smtpConfiguration({ ...relay, EMAIL_FROM: "sender@gmail.com" }),
     /university mailbox/,
   );
+});
+
+test("Graph transport acquires a Graph token and delivers through the authorized mailbox", async (t) => {
+  const values = Object.fromEntries(["EMAIL_FROM", "M365_TENANT_ID", "M365_CLIENT_ID", "M365_CLIENT_SECRET"].map((key) => [key, process.env[key]]));
+  for (const key of Object.keys(values)) process.env[key] = smtp[key as keyof typeof smtp];
+  t.after(() => {
+    for (const [key, value] of Object.entries(values)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  assert.throws(() => graphMailConfiguration({ ...smtp, EMAIL_FROM: "sender@example.invalid" }), /university mailbox/);
+  const calls = t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+    if (url.includes("/oauth2/")) {
+      assert.equal((options.body as URLSearchParams).get("scope"), "https://graph.microsoft.com/.default");
+      return Response.json({ access_token: "fixture-token" });
+    }
+    assert.match(url, /graph\.microsoft\.com\/v1\.0\/users\/editorialSCDS%40badyauni\.edu\.eg\/sendMail$/);
+    assert.equal(new Headers(options.headers).get("authorization"), "Bearer fixture-token");
+    const { message } = JSON.parse(options.body as string);
+    assert.equal(message.subject, "Synthetic journal message");
+    assert.deepEqual(message.toRecipients, [{ emailAddress: { address: "fixture@example.invalid" } }]);
+    assert.deepEqual(message.internetMessageHeaders, [{ name: "x-scds-delivery", value: "test-id" }]);
+    return new Response(null, { status: 202 });
+  });
+  const deliver = await createGraphDelivery();
+  await deliver({ to: "fixture@example.invalid", subject: "Synthetic journal message", html: "<p>Fixture</p>" }, "test-id");
+  assert.equal(calls.mock.callCount(), 2);
 });

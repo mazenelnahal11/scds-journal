@@ -3,13 +3,17 @@ import { notify, confirmAction } from "@/components/ui/feedback";
 
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { ShieldAlert, UserCog, Mail, Clock, AlertTriangle } from "lucide-react";
+import { ShieldAlert, UserCog, Mail, Clock, AlertTriangle, UserCheck } from "lucide-react";
 import { format } from "date-fns";
 
 export default function AdminDashboardPage() {
   const { data: users, isLoading, refetch } = trpc.users.getAllUsers.useQuery();
   const updateRoleMutation = trpc.users.updateUserRole.useMutation();
   const deleteUserMutation = trpc.users.deleteUser.useMutation();
+  const reactivateMutation = trpc.users.reactivateUser.useMutation();
+  const areas = trpc.clusters.getAll.useQuery();
+  const saveAreas = trpc.users.setEditorialAreas.useMutation();
+  const [editingAreas, setEditingAreas] = useState<{ id: string; name: string; ids: string[] } | null>(null);
 
   const [processingId, setProcessingId] = useState<string | null>(null);
 
@@ -41,6 +45,31 @@ export default function AdminDashboardPage() {
     }
   };
 
+  async function reactivate(userId: string, name: string) {
+    if (!await confirmAction(`Reactivate ${name}'s account?`)) return;
+    setProcessingId(userId);
+    try {
+      await reactivateMutation.mutateAsync({ userId });
+      await refetch();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Account reactivation failed.");
+    } finally {
+      setProcessingId(null);
+    }
+  }
+
+  async function updateAreas() {
+    if (!editingAreas) return;
+    try {
+      await saveAreas.mutateAsync({ userId: editingAreas.id, clusterIds: editingAreas.ids });
+      setEditingAreas(null);
+      await refetch();
+      notify("Section assignments saved.", "success");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Section assignments could not be saved.");
+    }
+  }
+
   if (isLoading) return <div className="p-12 text-center text-text-muted">Loading administrative records...</div>;
 
   return (
@@ -62,6 +91,25 @@ export default function AdminDashboardPage() {
            Total Users Indexed: <span className="text-primary">{users?.length || 0}</span>
         </div>
       </div>
+
+      {editingAreas && <section className="card space-y-3 p-4" aria-label="Section editor assignments">
+        <h2 className="heading-sm text-primary">Sections for {editingAreas.name}</h2>
+        {areas.isLoading && <p role="status">Loading research areas…</p>}
+        {areas.isError && <p role="alert">{areas.error.message}</p>}
+        {areas.data?.map((area) => <label key={area.id} className="flex items-center gap-2">
+          <input type="checkbox" checked={editingAreas.ids.includes(area.id)} onChange={(event) => {
+            const checked = event.target.checked;
+            setEditingAreas((current) => current && ({
+              ...current, ids: checked ? [...new Set([...current.ids, area.id])] : current.ids.filter((id) => id !== area.id),
+            }));
+          }} />
+          {area.name}
+        </label>)}
+        <div className="flex gap-2">
+          <button className="btn btn-primary" disabled={saveAreas.isPending || !areas.data} onClick={updateAreas}>Save Sections</button>
+          <button className="btn btn-secondary" onClick={() => setEditingAreas(null)}>Cancel</button>
+        </div>
+      </section>}
 
       <div className="bg-surface border border-surface-dim shadow-sm rounded sharp overflow-hidden">
          <div className="overflow-x-auto min-h-[400px]">
@@ -128,14 +176,24 @@ export default function AdminDashboardPage() {
                            <option value="ADMIN">System Admin</option>
                          </select>
 
-                         <button
+                         {user.isActive && user.role === "SECTION_EDITOR" && <button className="btn btn-secondary" onClick={() =>
+                           setEditingAreas({ id: user.id, name: user.name, ids: user.editorialAreas.map((area) => area.clusterId) })
+                         }>Assign Sections</button>}
+                         {user.isActive ? <button
                            onClick={() => handleDeleteUser(user.id, user.name)}
                            disabled={processingId === user.id}
                            className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded transition-colors disabled:opacity-50"
                            title="Deactivate account" aria-label={`Deactivate ${user.name}`}
                          >
                            <ShieldAlert className="w-4 h-4" />
-                         </button>
+                         </button> : <button
+                           onClick={() => reactivate(user.id, user.name)}
+                           disabled={processingId === user.id}
+                           className="p-2 text-emerald-700"
+                           aria-label={`Reactivate ${user.name}`}
+                         >
+                           <UserCheck className="w-4 h-4" />
+                         </button>}
                        </div>
                     </td>
                   </tr>

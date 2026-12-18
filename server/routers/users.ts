@@ -34,10 +34,10 @@ export const usersRouter = createTRPCRouter({
   updateProfile: protectedProcedure
     .input(
       z.object({
-        name: z.string().min(2),
-        bio: z.string().optional(),
-        affiliation: z.string().optional(),
-        country: z.string().optional(),
+        name: z.string().trim().min(2).max(160),
+        bio: z.string().trim().max(4000).optional(),
+        affiliation: z.string().trim().max(250).optional(),
+        country: z.string().trim().max(120).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -45,21 +45,35 @@ export const usersRouter = createTRPCRouter({
         where: { id: ctx.session.user.id },
         data: {
           name: input.name,
-          bio: input.bio,
-          affiliation: input.affiliation,
-          country: input.country,
+          bio: input.bio === "" ? null : input.bio,
+          affiliation: input.affiliation === "" ? null : input.affiliation,
+          country: input.country === "" ? null : input.country,
         },
+        select: { id: true, name: true, bio: true, affiliation: true, country: true },
       });
     }),
 
   /** Link ORCID to current user account */
   linkOrcid: protectedProcedure
-    .input(z.object({ orcidId: z.string() }))
+    .input(z.object({ orcidId: z.string().trim().toUpperCase().regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/).refine((id) => {
+      const digits = id.replaceAll("-", "");
+      const sum = [...digits.slice(0, -1)].reduce((total, digit) => (total + Number(digit)) * 2, 0);
+      const check = (12 - sum % 11) % 11;
+      return digits.endsWith(check === 10 ? "X" : String(check));
+    }, "Enter a valid ORCID iD.").nullable() }))
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.user.update({
-        where: { id: ctx.session.user.id },
-        data: { orcidId: input.orcidId },
-      });
+      try {
+        return await ctx.db.user.update({
+          where: { id: ctx.session.user.id },
+          data: { orcidId: input.orcidId },
+          select: { orcidId: true },
+        });
+      } catch (error) {
+        if (typeof error === "object" && error && "code" in error && error.code === "P2002") {
+          throw new TRPCError({ code: "CONFLICT", message: "This ORCID iD is already in use." });
+        }
+        throw error;
+      }
     }),
 
   /** Get all available reviewers (for editors) */
@@ -88,6 +102,7 @@ export const usersRouter = createTRPCRouter({
         affiliation: true,
         isActive: true,
         createdAt: true,
+        editorialAreas: { select: { clusterId: true } },
         _count: { select: { submissions: true, reviews: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -134,6 +149,9 @@ export const usersRouter = createTRPCRouter({
                 "You cannot modify the privileges of a System Administrator.",
             });
           }
+          if (!target?.isActive || target.deletedAt) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Reactivate this account before changing its role." });
+          }
 
           // security: prevent removing the very last admin
           if (input.newRole !== "ADMIN") {
@@ -166,6 +184,39 @@ export const usersRouter = createTRPCRouter({
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+    }),
+
+  setEditorialAreas: eicProcedure.input(z.object({ userId: z.string(), clusterIds: z.array(z.string()).max(50) }))
+    .mutation(({ ctx, input }) => ctx.db.$transaction(async (tx) => {
+      const editor = await tx.user.findUnique({ where: { id: input.userId } });
+      if (!editor?.isActive || editor.deletedAt || editor.role !== "SECTION_EDITOR") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Choose an active Section Editor." });
+      }
+      const clusterIds = [...new Set(input.clusterIds)];
+      const clusters = await tx.researchCluster.count({ where: { id: { in: clusterIds } } });
+      if (clusters !== clusterIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "One or more research areas no longer exist." });
+      await tx.sectionEditorArea.deleteMany({ where: { userId: editor.id, clusterId: { notIn: clusterIds } } });
+      for (const clusterId of clusterIds) {
+        await tx.sectionEditorArea.upsert({
+          where: { userId_clusterId: { userId: editor.id, clusterId } },
+          update: {},
+          create: { userId: editor.id, clusterId },
+        });
+      }
+      return { success: true };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })),
+
+  reactivateUser: eicProcedure.input(z.object({ userId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const allowedRoles = ctx.session.user.role === "ADMIN"
+        ? ["AUTHOR", "REVIEWER", "SECTION_EDITOR", "EDITOR_IN_CHIEF", "ADMIN", "VISITOR"]
+        : ["AUTHOR", "REVIEWER", "SECTION_EDITOR", "EDITOR_IN_CHIEF", "VISITOR"];
+      const changed = await ctx.db.user.updateMany({
+        where: { id: input.userId, role: { in: allowedRoles }, deletedAt: null, isActive: false },
+        data: { isActive: true },
+      });
+      if (!changed.count) throw new TRPCError({ code: "BAD_REQUEST", message: "This account cannot be reactivated." });
+      return { success: true };
     }),
 
   /** ADMIN/EIC: Deactivate an account while preserving scholarly records */

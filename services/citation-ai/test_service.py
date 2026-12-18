@@ -6,6 +6,14 @@ import tempfile
 import unittest
 from service import verify_external_bundle
 
+class ServingReceiptTests(unittest.TestCase):
+    def test_git_checkout_preserves_serving_receipt_bytes(self):
+        service = Path(__file__).resolve().parent
+        manifest = json.loads((service / 'model_manifest.json').read_text(encoding='utf-8'))
+        for name, digest in manifest['runtime_files'].items():
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256((service / name).read_bytes()).hexdigest(), digest)
+
 class LoaderTests(unittest.TestCase):
     def setUp(self):
         root=Path(__file__).resolve().parent/'test_tmp';root.mkdir(exist_ok=True)

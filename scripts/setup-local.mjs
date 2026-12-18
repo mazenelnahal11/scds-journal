@@ -13,7 +13,7 @@ const values = {
   NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000", NEXTAUTH_URL: "http://127.0.0.1:3000",
   AUTH_SECRET: randomBytes(32).toString("hex"), EMAIL_OUTBOX_KEY: randomBytes(32).toString("hex"),
   CRON_SECRET: randomBytes(32).toString("hex"), EMAIL_FROM: "Local Journal <journal@example.invalid>",
-  CITATION_AI_MODE: "concept", JOURNAL_EMAIL_ENABLED: "false",
+  CITATION_AI_MODE: "concept", JOURNAL_EMAIL_ENABLED: "true",
 };
 for (const [key, initial] of Object.entries(values)) {
   const existing = content.split(/\r?\n/).find((line) => line.startsWith(key + "="));

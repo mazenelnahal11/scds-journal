@@ -369,6 +369,7 @@ export const submissionsRouter = createTRPCRouter({
       z.object({
         submissionId: z.string(),
         responseLetterUrl: z.string().optional(),
+        includeResponseLetter: z.boolean().default(false),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -409,10 +410,14 @@ export const submissionsRouter = createTRPCRouter({
             });
 
           const nextVersion = (submission.revisions[0]?.versionNumber || 0) + 1;
-          const manuscriptKey = `submissions/${submission.id}/revision-v${nextVersion}-${crypto.randomUUID()}/manuscript.pdf`;
+          const uploadPrefix = `submissions/${submission.id}/revision-v${nextVersion}-${crypto.randomUUID()}`;
+          const manuscriptKey = `${uploadPrefix}/manuscript.pdf`;
+          const responseLetterKey = input.includeResponseLetter ? `${uploadPrefix}/response-letter.pdf` : input.responseLetterUrl;
 
-          // Generate upload URL for the revised manuscript
-          const uploadUrl = await getUploadUrl(manuscriptKey);
+          const [uploadUrl, responseLetterUploadUrl] = await Promise.all([
+            getUploadUrl(manuscriptKey),
+            input.includeResponseLetter ? getUploadUrl(responseLetterKey!) : undefined,
+          ]);
 
           // Create revision record
           const revision = await tx.revision.create({
@@ -420,13 +425,14 @@ export const submissionsRouter = createTRPCRouter({
               submissionId: submission.id,
               versionNumber: nextVersion,
               manuscriptUrl: manuscriptKey,
-              responseLetterUrl: input.responseLetterUrl,
+              responseLetterUrl: responseLetterKey,
             },
           });
 
           return {
             revisionId: revision.id,
             uploadUrl,
+            responseLetterUploadUrl,
             versionNumber: nextVersion,
           };
         },
@@ -456,10 +462,14 @@ export const submissionsRouter = createTRPCRouter({
           message: "Revision not found.",
         });
       await verifyManuscript(revision.manuscriptUrl);
+      if (revision.responseLetterUrl) await verifyManuscript(revision.responseLetterUrl);
       const committed = await commitManuscript(
         revision.manuscriptUrl,
         input.submissionId,
       );
+      const committedLetter = revision.responseLetterUrl
+        ? await commitManuscript(revision.responseLetterUrl, input.submissionId)
+        : null;
       await ctx.db.$transaction(async (tx) => {
         await tx.submission.update({
           where: {
@@ -471,7 +481,7 @@ export const submissionsRouter = createTRPCRouter({
         });
         await tx.revision.update({
           where: { id: revision.id },
-          data: { manuscriptUrl: committed },
+          data: { manuscriptUrl: committed, responseLetterUrl: committedLetter },
         });
         await tx.submissionEvent.create({
           data: {

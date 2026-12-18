@@ -12,6 +12,8 @@ import {
 } from "@/lib/permissions";
 import { verifyManuscript } from "@/lib/storage";
 
+const deskStatuses = ["SUBMITTED", "DESK_REVIEW"];
+
 export const editorialRouter = createTRPCRouter({
   /** Get editorial queue (submissions by status) */
   getQueue: editorProcedure
@@ -27,6 +29,7 @@ export const editorialRouter = createTRPCRouter({
         submittedById: { not: ctx.session.user.id },
         status: { notIn: ["DRAFT", "WITHDRAWN"] },
       };
+      if (ctx.session.user.email) where.authors = { none: { email: ctx.session.user.email } };
       if (ctx.session.user.role === "SECTION_EDITOR") {
         const areas = await ctx.db.sectionEditorArea.findMany({
           where: { userId: ctx.session.user.id },
@@ -59,6 +62,61 @@ export const editorialRouter = createTRPCRouter({
         },
       });
     }),
+
+  deskReview: editorProcedure.input(z.object({
+    submissionId: z.string(),
+    pass: z.boolean(),
+    note: z.string().trim().max(10000).default(""),
+  })).mutation(async ({ ctx, input }) => {
+    if (!input.pass && ctx.session.user.role === "SECTION_EDITOR") {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Desk rejection requires the Editor-in-Chief." });
+    }
+    if (!input.pass && input.note.length < 50) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "Explain the desk rejection in at least 50 characters." });
+    }
+    return ctx.db.$transaction(async (tx) => {
+      const manuscript = await tx.submission.findUnique({ where: { id: input.submissionId } });
+      if (!manuscript) throw new TRPCError({ code: "NOT_FOUND" });
+      await assertEditorAccess(tx, ctx.session.user, manuscript);
+      assertTransition(manuscript.status, deskStatuses);
+      const now = new Date();
+      const updated = await tx.submission.update({
+        where: { id: manuscript.id, status: manuscript.status, deskReviewedAt: null, deletedAt: null },
+        data: {
+          deskReviewedAt: now,
+          assignedEditorId: ctx.session.user.id,
+          status: input.pass ? "IN_REVIEW" : "REJECTED",
+          finalDecisionAt: input.pass ? null : now,
+        },
+        include: { authors: true, submittedBy: { select: { email: true } } },
+      });
+      if (!input.pass) {
+        await tx.review.updateMany({
+          where: { submissionId: updated.id, isComplete: false, invitationStatus: { in: ["PENDING", "ACCEPTED"] } },
+          data: { invitationStatus: "CANCELLED" },
+        });
+      }
+      const title = input.pass ? "Manuscript Passed Desk Review" : "Desk Review Decision";
+      const description = input.note || "The manuscript passed desk review and will proceed to peer review.";
+      await tx.submissionEvent.create({ data: {
+        submissionId: updated.id,
+        eventType: input.pass ? "DESK_REVIEW_PASSED" : "DESK_REVIEW_REJECTED",
+        description,
+        actorId: ctx.session.user.id,
+      } });
+      await sendEmail({
+        to: [...new Set([updated.submittedBy.email, ...updated.authors.map((author) => author.email)])],
+        subject: `[SCDS Journal] ${title}`,
+        html: generateEmailHtml({
+          title,
+          body: `<p><strong>${escapeHtml(updated.title)}</strong></p><p>${escapeHtml(description).replaceAll("\n", "<br>")}</p>`,
+          ctaText: "View Manuscript",
+          ctaUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/submissions/${updated.id}`,
+        }),
+      }, tx);
+      return { status: updated.status };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }),
 
   /** Assign a reviewer to a submission */
   assignReviewer: editorProcedure
@@ -107,6 +165,11 @@ export const editorialRouter = createTRPCRouter({
         )?.versionNumber || 0) + 1;
       const review = await ctx.db.$transaction(
         async (tx) => {
+          const current = await tx.submission.findUniqueOrThrow({ where: { id: submission.id } });
+          assertTransition(current.status, ACTIVE_REVIEW_STATUSES);
+          if (current.deletedAt || current.manuscriptUrl !== submission.manuscriptUrl) {
+            throw new TRPCError({ code: "CONFLICT", message: "The manuscript changed. Refresh and try again." });
+          }
           const existing = await tx.review.findFirst({
             where: {
               submissionId: input.submissionId,
@@ -135,6 +198,10 @@ export const editorialRouter = createTRPCRouter({
               reviewer: { select: { name: true, email: true } },
               submission: { select: { title: true } },
             },
+          });
+          await tx.submission.updateMany({
+            where: { id: submission.id, assignedEditorId: null },
+            data: { assignedEditorId: ctx.session.user.id },
           });
           await tx.submissionEvent.create({
             data: {
@@ -181,7 +248,7 @@ export const editorialRouter = createTRPCRouter({
           "MAJOR_REVISION",
           "REJECT",
         ]),
-        decisionLetter: z.string().min(50),
+        decisionLetter: z.string().trim().min(50).max(10000),
         includeReviewerComments: z.boolean().default(true),
       }),
     )
@@ -238,6 +305,7 @@ export const editorialRouter = createTRPCRouter({
           where: {
             id: input.submissionId,
             status: existing.status,
+            manuscriptUrl: existing.manuscriptUrl,
             deletedAt: null,
           },
           data: {
@@ -252,6 +320,11 @@ export const editorialRouter = createTRPCRouter({
           },
         });
 
+        await tx.review.updateMany({
+          where: { submissionId: updated.id, isComplete: false, invitationStatus: { in: ["PENDING", "ACCEPTED"] } },
+          data: { invitationStatus: "CANCELLED" },
+        });
+
         // Create submission event
         await tx.submissionEvent.create({
           data: {
@@ -263,7 +336,7 @@ export const editorialRouter = createTRPCRouter({
           },
         });
         // Send email to all authors
-        const authorEmails = updated.authors.map((a) => a.email);
+        const authorEmails = [...new Set([updated.submittedBy.email, ...updated.authors.map((a) => a.email)])];
         const reviewsForAuthors = input.includeReviewerComments
           ? await tx.review.findMany({
               where: { submissionId: updated.id, round, isComplete: true },
@@ -278,7 +351,7 @@ export const editorialRouter = createTRPCRouter({
           .join("");
         const emailHtml = generateEmailHtml({
           title: `Decision: ${input.decision.replace(/_/g, " ")}`,
-          body: `<p>Dear Authors,</p><p>${escapeHtml(input.decisionLetter)}</p>${reviewerComments}`,
+          body: `<p>Dear Authors,</p><p>${escapeHtml(input.decisionLetter).replaceAll("\n", "<br>")}</p>${reviewerComments}`,
           ctaText: "View Submission",
           ctaUrl: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/submissions/${input.submissionId}`,
         });
@@ -311,11 +384,11 @@ export const editorialRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const submission = await ctx.db.submission.findUnique({
         where: { id: input.submissionId },
-        include: { authors: { orderBy: { order: "asc" } }, cluster: true },
+        include: { authors: { orderBy: { order: "asc" } }, submittedBy: { select: { email: true } } },
       });
 
       if (!submission || submission.status !== "ACCEPTED") {
-        throw new Error("Submission must be in ACCEPTED status to publish");
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Only accepted manuscripts can be published." });
       }
       await assertEditorAccess(ctx.db, ctx.session.user, submission);
       if (input.doi && !/^10\.\d{4,9}\/\S+$/i.test(input.doi))
@@ -342,6 +415,14 @@ export const editorialRouter = createTRPCRouter({
       }
 
       const published = await ctx.db.$transaction(async (tx) => {
+        let issuePosition = 0;
+        if (input.issueId) {
+          const issue = await tx.issue.findUnique({ where: { id: input.issueId }, select: { id: true } });
+          if (!issue) throw new TRPCError({ code: "BAD_REQUEST", message: "Select an existing issue." });
+          const order = await tx.article.aggregate({ where: { issueId: issue.id }, _max: { issuePosition: true } });
+          issuePosition = (order._max.issuePosition ?? 0) + 1;
+        }
+
         // Create article
         const article = await tx.article.create({
           data: {
@@ -354,6 +435,7 @@ export const editorialRouter = createTRPCRouter({
             pdfUrl: input.pdfUrl,
             clusterId: submission.clusterId,
             issueId: input.issueId,
+            issuePosition,
             authors: {
               create: submission.authors.map((a) => ({
                 name: a.name,
@@ -380,8 +462,19 @@ export const editorialRouter = createTRPCRouter({
           },
         });
 
+        await sendEmail({
+          to: [...new Set([submission.submittedBy.email, ...submission.authors.map((author) => author.email)])],
+          subject: "[SCDS Journal] Article Published",
+          html: generateEmailHtml({
+            title: "Article Published",
+            body: `<p><strong>${escapeHtml(article.title)}</strong> is now available on SCDS Journal.</p>`,
+            ctaText: "Read Article",
+            ctaUrl: `${process.env.NEXT_PUBLIC_APP_URL}/article/${encodeURIComponent(article.doi || article.id)}`,
+          }),
+        }, tx);
+
         return article;
-      });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       refreshPublicJournal();
       return published;
     }),

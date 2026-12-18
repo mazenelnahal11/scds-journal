@@ -1,4 +1,4 @@
-import { publishedArticleFilter } from "@/lib/publication-filter";
+import { issueArticleOrder, publishedArticleFilter } from "@/lib/publication-filter";
 import type { Prisma } from "@prisma/client";
 import React from "react";
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export default async function CurrentIssuePage() {
               authors: { orderBy: { order: "asc" } },
               cluster: true,
             },
-            orderBy: { viewCount: "desc" },
+            orderBy: issueArticleOrder,
           },
         },
       }),

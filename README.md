@@ -64,6 +64,10 @@ Use separate browser profiles or an incognito window for author, reviewer and ed
 
 ## Features
 
+For the full local editorial profile, run `npm ci`, `npm run local:setup`, `npm run build`, and `npm run local:start` in a fresh checkout. Test credentials are in `.local-data/local-accounts.json`. The local mail worker writes verification, reset, and workflow messages to `.local-data/mail`. Editors can create volumes and issues in **Manage Issues**, and the publication form supports online-first release followed by issue assignment.
+
+Use the [deployment guide](documentation/DEPLOYMENT.md) for an HTTPS web host and durable services. The [citation setup](documentation/CITATION_AI.md) describes the frozen checkpoint and live GPU runtime.
+
 - Registration, sign-in, sign-out, password hashing and role-based access.
 - Manuscript metadata, ordered contributors, saved drafts, resumable PDF uploads and versioned manuscripts.
 - Editor area assignments, reviewer invitations, independent review scores, feedback, revision decisions and final decisions.

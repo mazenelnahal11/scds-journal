@@ -9,7 +9,7 @@ export async function middleware(request: NextRequest) {
       const token = await getToken({
         req: request,
         secret,
-        secureCookie: request.nextUrl.protocol === "https:",
+        secureCookie: process.env.NEXTAUTH_URL?.startsWith("https://") ?? request.nextUrl.protocol === "https:",
       });
       if (typeof token?.sub === "string" && token.sub)
         return NextResponse.next();
@@ -17,7 +17,9 @@ export async function middleware(request: NextRequest) {
   } catch {
     /* Invalid or expired credentials return to sign-in. */
   }
-  return NextResponse.redirect(new URL("/auth/login", request.url));
+  const login = new URL("/auth/login", process.env.NEXTAUTH_URL || request.url);
+  login.searchParams.set("returnTo", request.nextUrl.pathname + request.nextUrl.search);
+  return NextResponse.redirect(login);
 }
 
-export const config = { matcher: ["/dashboard/:path*"] };
+export const config = { matcher: ["/dashboard/:path*"], runtime: "nodejs" };

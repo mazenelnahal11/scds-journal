@@ -1,8 +1,15 @@
-param([switch]$EnableInference, [string]$ConfigPath = (Join-Path $PSScriptRoot '../.citation-ai/config.json'))
+param([string]$ConfigPath = (Join-Path $PSScriptRoot '../.citation-ai/config.json'))
 $ErrorActionPreference = 'Stop'
-if (-not $EnableInference) { Write-Output 'Citation auditing is presented as a research concept. The journal runs independently of GPU inference.'; exit 0 }
+if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
+    throw 'Run services/citation-ai/configure.py with the verified Instruction_Citation_Service_Frozen_FP32.zip bundle first.'
+}
 $ConfigPath = (Resolve-Path -LiteralPath $ConfigPath).Path
 $aiConfig = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+foreach ($aiFile in @($aiConfig.python, $aiConfig.CITATION_MODEL_BUNDLE)) {
+    if (-not $aiFile -or -not (Test-Path -LiteralPath $aiFile)) {
+        throw 'The citation model bundle or configured Python environment has moved. Run configure.py against the current paths.'
+    }
+}
 $aiState = [IO.Path]::GetFullPath($aiConfig.CITATION_AI_STATE_DIR)
 New-Item -ItemType Directory -Path $aiState -Force | Out-Null
 $aiPidFile = Join-Path $aiState 'process.json'

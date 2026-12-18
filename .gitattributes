@@ -1,0 +1,4 @@
+# The serving manifest hashes these runtime files byte for byte.
+services/citation-ai/*.py text eol=lf
+services/citation-ai/*.txt text eol=lf
+services/citation-ai/frozen_fp32_profile.json -text whitespace=cr-at-eol
