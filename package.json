@@ -13,6 +13,8 @@
     "ai:status": "tsx scripts/check-citation-ai.ts",
     "postinstall": "node scripts/generate-local-client.mjs",
     "build": "next build",
+    "build:vercel": "prisma generate --schema=prisma/schema.postgres.prisma && next build",
+    "db:push:postgres": "prisma db push --schema=prisma/schema.postgres.prisma",
     "start": "next start",
     "lint": "eslint app components lib server prisma scripts tests middleware.ts --ext .ts,.tsx --max-warnings 0",
     "typecheck": "tsc --noEmit",

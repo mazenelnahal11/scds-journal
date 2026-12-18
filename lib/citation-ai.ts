@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { CITATION_LABELS, VALIDITY_LABELS, citationFlags, citationResult, type CitationInput } from "./citation-contract";
 import defaultManifest from "../services/citation-ai/model_manifest.json";
+import openManifest from "../services/citation-ai/open_manifest.json";
 import legacy from "../services/citation-ai/legacy_manifest.json";
 import auditedBf16 from "../services/citation-ai/audited_bf16_profile.json";
 import frozenFp32 from "../services/citation-ai/frozen_fp32_profile.json";
@@ -77,7 +78,7 @@ export function validateCitationResponse(raw: unknown, requestId: string, eviden
 }
 export function validateStoredCitationResponse(raw: unknown, evidence: string) {
   const parsed = citationResult.parse(raw);
-  const profile = [manifest, legacy, auditedBf16, frozenFp32].find((p) => p.artifact_id === parsed.artifact_id);
+  const profile = [manifest, openManifest, legacy, auditedBf16, frozenFp32].find((p) => p.artifact_id === parsed.artifact_id);
   if (!profile) throw new Error("Unrecognized historical model.");
   return validateCitationResponse(parsed, parsed.request_id, evidence, profile);
 }

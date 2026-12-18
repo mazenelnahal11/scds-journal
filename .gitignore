@@ -50,9 +50,11 @@ next-env.d.ts
 scripts/temp-*
 
 # Local citation-model weights and runtime caches
+/.venv-ai/
 /.citation-ai-cache/
 /services/citation-ai/.venv/
 /services/citation-ai/__pycache__/
+**/__pycache__/
 /.citation-ai/
 /.local-data/
 /generated/prisma-local/

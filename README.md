@@ -2,22 +2,30 @@
 
 A manuscript submission, double-blind peer-review and publication platform for the School of Computing and Data Science at Badya University.
 
-The presentation edition runs on your computer with SQLite and local PDF storage. New users sign in immediately after registration. Reviewers accept invitations in their dashboard. Citation auditing appears as a research concept, so the demonstration runs on a CPU.
+The local edition runs end-to-end on your computer with SQLite, local PDF storage, and the **Live Citation AI** service (DeBERTa-v3 NLI/FEVER dual-head verification on CUDA GPU or CPU). New users sign in immediately after registration, reviewers accept invitations in their dashboard, and editors run live PDF citation extraction, BM25 passage retrieval, dual-head verification, and omission-sensitivity explanations directly in the Editorial Dashboard.
 
-## Run the presentation
+## Quick Start (Local + Live AI)
 
-Install **Node.js 22** and Git, then run:
+Install **Node.js 22**, **Python 3.11+**, and Git, then run:
 
-```bash
+```powershell
 git clone https://github.com/mazenelnahal11/scds-journal.git
 cd scds-journal
 npm ci
 npm run demo:setup
 npm run build
-npm run demo:start
+npm run local:start
 ```
 
-Open **http://127.0.0.1:3000**. Keep the terminal open while presenting; press Ctrl+C to stop.
+Or double-click **`presentation/START_DEMO.bat`** on Windows (and **`presentation/STOP_DEMO.bat`** when finished).
+
+Open **http://127.0.0.1:3000** (Citation AI health: **http://127.0.0.1:8083/health**).
+
+### Drag-and-Drop Presentation Kit (`presentation/`)
+- [presentation/CREDENTIALS.md](presentation/CREDENTIALS.md) — All 6 demo accounts and URLs
+- [presentation/DEMO_SCRIPT.md](presentation/DEMO_SCRIPT.md) — 5–10 minute A-to-Z live walkthrough script
+- `presentation/sample-pdfs/` — Ready-to-upload `sample-manuscript.pdf`, `cited-source-supporting.pdf`, and `cited-source-contradicting.pdf`
+- `presentation/START_DEMO.bat` & `presentation/STOP_DEMO.bat` — One-click Windows launchers
 
 `demo:setup` creates the local configuration and database, initializes eight research areas, and prepares six presentation accounts and five manuscript scenarios. It preserves existing records. The command can be run again to refresh the presentation account passwords and retain existing demonstration manuscripts.
 
@@ -81,13 +89,17 @@ The presentation setup writes these server settings to `.env.local`:
 ```dotenv
 JOURNAL_LOCAL_MODE=true
 JOURNAL_EMAIL_ENABLED=false
-CITATION_AI_MODE=concept
+CITATION_AI_MODE=live
+CITATION_AI_SERVICE_URL=http://127.0.0.1:8083
+CITATION_AI_MANIFEST_PATH=services/citation-ai/open_manifest.json
 NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000
 ```
 
 With email paused, signup proceeds directly to an authenticated dashboard, messages are skipped, and reviewer invitations appear inside the reviewer portal. Password assistance directs users to journal administration. The actual email-verification timestamp is retained for confirmations performed through the verification flow.
 
-For a university deployment, configure SQL Server, private S3-compatible storage and institutional SMTP using [UNIVERSITY_SERVICES.md](UNIVERSITY_SERVICES.md) and [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md). Set `JOURNAL_EMAIL_ENABLED=true` to restore confirmation and email delivery. The local presentation seeder is scoped to the local profile.
+## Free Cloud Hosting (\$0/month)
+
+Deploy the entire platform for free using **Vercel** (Next.js) + **Neon/Supabase** (PostgreSQL & S3 PDF storage) + **Hugging Face Spaces** (Docker CPU Space for Live Citation AI). See [documentation/FREE_HOSTING.md](documentation/FREE_HOSTING.md) for the full step-by-step guide, and [documentation/DEPLOYMENT.md](documentation/DEPLOYMENT.md) for university SQL Server/SMTP deployments.
 
 ## Verification commands
 
@@ -113,8 +125,6 @@ JOURNAL_HTTP_ORIGIN=http://127.0.0.1:3000 npm run test:performance
 ```
 
 The isolated integration suite creates a disposable database and tests signup policies, confirmation/reset tokens, signed PDF storage, two independent reviews, editorial acceptance and publication. It cleans up its own fixtures. [TEST_CASES.md](TEST_CASES.md) contains the broader case matrix.
-
-See [PRESENTATION_VERIFICATION.md](PRESENTATION_VERIFICATION.md) for the completed presentation verification.
 
 ## Project layout
 

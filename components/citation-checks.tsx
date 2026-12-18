@@ -114,7 +114,7 @@ export function CitationChecks({ submissionId, manuscriptKey }: { submissionId: 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5 text-sm">
         {[["Checked pairs", query.data.summary.checkedPairs], ["Citation issues to review", query.data.summary.citationReview], ["Suggested contradiction", query.data.summary.suggestedContradiction], ["Insufficient evidence", query.data.summary.insufficientEvidence], ["Uncertain citation checks", query.data.summary.lowCitationConfidence]].map(([title, count]) => <div key={title} className="bg-surface-low p-3 rounded border border-surface-dim"><div className="text-text-muted text-xs">{title}</div><div className="text-lg font-bold text-primary">{count}</div></div>)}
       </div>
-      <p className="text-xs text-text-muted mb-4">Citation assessments: {query.data.summary.citationEvaluatedPairs} pairs · Earlier relation-only checks: {query.data.summary.historicalRelationOnly} · At least 90% model confidence: {query.data.summary.highCitationConfidence}.</p>
+      <p className="text-xs text-text-muted mb-4">Citation assessments: {query.data.summary.citationEvaluatedPairs} pairs · Earlier relation-only checks: {query.data.summary.historicalRelationOnly} · High model confidence: {query.data.summary.highCitationConfidence}.</p>
       <button type="button" className="btn btn-secondary mb-4" onClick={exportReport} disabled={query.data.checks.length === 0}>Export citation report</button>
       <div className="border border-surface-dim rounded p-4 mb-5 space-y-3">
         <h3 className="font-semibold">Prepare claims and source passages</h3>
@@ -146,7 +146,7 @@ export function CitationChecks({ submissionId, manuscriptKey }: { submissionId: 
         {query.data.checks.map((item) => {
           const result = item.result;
           const relation = relationOf(result);
-          const flags = citationFlags(result, manifest.confidence_threshold);
+          const flags = result.schema_version === "2" ? result.flags : citationFlags(result, manifest.confidence_threshold);
           const groups = result.schema_version === "2" ? [
             { title: "Passages influencing the citation assessment", spans: result.explanation.citation_influential_spans },
             { title: "Passages influencing the evidence relation", spans: result.explanation.relation_influential_spans },

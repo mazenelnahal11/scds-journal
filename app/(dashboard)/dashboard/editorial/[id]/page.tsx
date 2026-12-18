@@ -9,6 +9,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { useSession } from "next-auth/react";
 import { CitationConcept } from "@/components/citation-concept";
+import { CitationChecks } from "@/components/citation-checks";
 
 export default function EditorialSubmissionDetails() {
   const params = useParams<{ id: string }>();
@@ -16,6 +17,10 @@ export default function EditorialSubmissionDetails() {
   const canFinalize = ["EDITOR_IN_CHIEF", "ADMIN"].includes(session?.user.role || "");
   const { data: submission, isLoading, refetch } = trpc.submissions.getById.useQuery({ id: params.id });
   const { data: reviewersPool } = trpc.users.getAllReviewers.useQuery();
+  const { data: aiStatus } = trpc.citations.serviceStatus.useQuery(
+    { submissionId: params.id },
+    { enabled: Boolean(params.id), retry: false },
+  );
 
   const assignMutation = trpc.editorial.assignReviewer.useMutation();
   const decisionMutation = trpc.editorial.sendDecision.useMutation();
@@ -122,7 +127,13 @@ export default function EditorialSubmissionDetails() {
          </div>
       </div>
 
-      {submission.manuscriptUrl && submission.status !== "DRAFT" && <CitationConcept />}
+      {submission.manuscriptUrl && submission.status !== "DRAFT" && (
+        aiStatus && aiStatus.state !== "concept" ? (
+          <CitationChecks submissionId={submission.id} manuscriptKey={submission.manuscriptUrl} />
+        ) : (
+          <CitationConcept />
+        )
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -216,7 +227,11 @@ export default function EditorialSubmissionDetails() {
                       <div>
                         <span className="font-bold text-primary flex items-center gap-2">
                           {a.name}
-                          {a.isCorresponding && <XCircle className="w-3 h-3 text-secondary fill-secondary" />}
+                          {a.isCorresponding && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-secondary/10 text-secondary rounded">
+                              Corresponding
+                            </span>
+                          )}
                         </span>
                         <div className="text-text-secondary text-xs">{a.email}</div>
                         <div className="text-text-muted text-[10px] mt-0.5 uppercase tracking-wider">{a.affiliation}</div>

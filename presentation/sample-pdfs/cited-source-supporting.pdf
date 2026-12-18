@@ -1,0 +1,50 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 870 >>
+stream
+BT /F1 11 Tf 48 750 Td 15 TL (Adaptive Structured Pruning for Low-Latency Edge Transformers) Tj
+T* (Authors: L. Chen, M. Hassan, R. Sato \(IEEE Edge Systems 2024\)) Tj
+T* () Tj
+T* (Abstract) Tj
+T* (Deploying transformer models on resource-constrained edge GPUs remains) Tj
+T* (challenging due to memory bandwidth bottlenecks and strict latency budgets.) Tj
+T* () Tj
+T* (Experimental Results) Tj
+T* (We evaluated our adaptive structured pruning schedule across three edge GPU) Tj
+T* (platforms. Adaptive structured pruning reduced transformer inference latency) Tj
+T* (by 41 percent on edge GPUs while maintaining full classification accuracy) Tj
+T* (compared with the unpruned dense baseline.) Tj
+T* () Tj
+T* (Power telemetry confirmed a 34 percent reduction in energy per query without) Tj
+T* (any degradation in macro-F1 score across all six benchmark datasets.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Title (Adaptive Structured Pruning for Low-Latency Edge Transformers \(2024\)) /Author (SCDS Journal Presentation Suite) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001162 00000 n 
+0000001232 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+1375
+%%EOF

@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1050 >>
+stream
+BT /F1 11 Tf 48 750 Td 15 TL (SCDS Journal - Presentation Manuscript.) Tj
+T* (Evaluating Adaptive Edge Transformers and Clinical Fairness Claims.) Tj
+T* () Tj
+T* (1. Introduction.) Tj
+T* (Modern scientific publishing relies on rigorous peer review and verifiable) Tj
+T* (citation claims. Automated citation evidence auditing helps editors verify) Tj
+T* (whether cited papers actually support manuscript claims.) Tj
+T* () Tj
+T* (2. Key Cited Claims.) Tj
+T* (Adaptive structured pruning reduced transformer inference latency by 41) Tj
+T* (percent on edge GPUs while maintaining full classification accuracy [1].) Tj
+T* () Tj
+T* (Clinical trials demonstrated that synthetic data augmentation completely) Tj
+T* (eliminated diagnostic bias across all demographic subgroups \(Patel et al.,) Tj
+T* (2024\).) Tj
+T* () Tj
+T* (3. Editorial Workflow.) Tj
+T* (An author uploads a manuscript PDF, two independent reviewers submit blinded) Tj
+T* (evaluations, and the editorial board verifies citation integrity before making) Tj
+T* (a publication decision.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Title (Evaluating Adaptive Edge Transformers and Clinical Fairness Claims) /Author (SCDS Journal Presentation Suite) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001343 00000 n 
+0000001413 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+1552
+%%EOF

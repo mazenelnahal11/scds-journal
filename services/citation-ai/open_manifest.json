@@ -1,0 +1,13 @@
+{
+  "schema_version": "2",
+  "model_id": "scds-citation-open-deberta-v3-v1",
+  "confidence_threshold": 0.85,
+  "relation_temperature": 1.0,
+  "citation_temperature": 1.0,
+  "citation_member": "42_selected",
+  "training_artifact_id": "e9f053619cf6143b37d964f0230eaa7151380c4f55ddaa4d58958ee79c61a85b",
+  "precision_profile": "open_deberta_v3_v1",
+  "backbone": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+  "max_input_tokens": 512,
+  "artifact_id": "af2f603dfa92e5f8e1fbd527dd6e32947b81f8c3cf2179fa5297090309787051"
+}

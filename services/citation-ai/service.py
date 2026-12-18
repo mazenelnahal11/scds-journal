@@ -26,8 +26,22 @@ def verify_external_bundle(bundle, expected):
 def main():
     token=os.environ.get('CITATION_AI_TOKEN','')
     if len(token)<32 or any(not 32<=ord(c)<=126 for c in token):raise ValueError('Configure a private printable ASCII CITATION_AI_TOKEN of at least 32 characters')
+    backend_mode=os.environ.get('CITATION_AI_BACKEND','').strip().lower()
+    bundle_env=os.environ.get('CITATION_MODEL_BUNDLE','').strip()
+    if backend_mode=='open' or (not backend_mode and not bundle_env):
+        from open_backend import OpenCitationService
+        from job_server import JobQueue, make_server
+        manifest_path=Path(os.environ.get('CITATION_AI_MANIFEST_PATH',str(Path(__file__).with_name('open_manifest.json'))))
+        expected=json.loads(manifest_path.read_text(encoding='utf-8'))
+        state_dir=Path(os.environ.get('CITATION_AI_STATE_DIR',str(Path(__file__).resolve().parents[2]/'.citation-ai'/'state')))
+        queue=JobQueue(state_dir/'jobs.sqlite3',expected,lambda:OpenCitationService(expected,device=os.environ.get('CITATION_AI_DEVICE')))
+        server=make_server(queue,token,(os.environ.get('CITATION_AI_HOST','127.0.0.1'),int(os.environ.get('CITATION_AI_PORT','8083'))))
+        print('Open citation queue started:',expected['model_id'],expected['artifact_id'],flush=True)
+        try:server.serve_forever()
+        finally:server.server_close();queue.close()
+        return
     expected=json.loads(Path(__file__).with_name('model_manifest.json').read_text(encoding='utf-8'))
-    bundle=Path(os.environ['CITATION_MODEL_BUNDLE']).resolve()
+    bundle=Path(bundle_env).resolve()
     if expected.get('precision_profile') in ['nf4_fp16_cpu_relation_v1','int8_fp16_cpu_relation_v1']:
         from low_memory import LowMemoryService, verify_runtime
         from job_server import JobQueue, make_server
