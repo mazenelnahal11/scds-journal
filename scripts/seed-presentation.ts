@@ -22,7 +22,7 @@ async function main(){
  ];
  const users=[];
  for(const a of accounts){
-  const data={name:a.name,role:a.role,passwordHash:await bcrypt.hash(a.password,12),affiliation:"Badya University - presentation account",isActive:true,deletedAt:null};
+  const data={name:a.name,role:a.role,passwordHash:await bcrypt.hash(a.password,12),affiliation:"Badya University - presentation account",isActive:true,deletedAt:null,emailVerified:new Date()};
   users.push(await db.user.upsert({where:{email:a.email},create:{email:a.email,...data},update:data}));
  }
  const [author,reviewerA,reviewerB,section,editor]=users;

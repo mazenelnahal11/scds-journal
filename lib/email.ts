@@ -1,5 +1,6 @@
 import { createEmailTransport } from "./smtp";
-import { smtpConfiguration } from "./mail-config";
+import { emailConfiguration } from "./mail-config";
+import { createGraphDelivery } from "./graph-mail";
 import { JOURNAL_EMAIL } from "./journal";
 import type { PrismaClient } from "@prisma/client";
 import { db } from "./db";
@@ -28,7 +29,7 @@ export async function sendEmail(
   client: Pick<PrismaClient, "emailDelivery"> = db,
 ) {
   if (!emailDeliveryEnabled()) return { id: null, queued: false, disabled: true };
-  if (!localMode()) smtpConfiguration(process.env);
+  if (!localMode()) emailConfiguration(process.env);
   const job = await queueEmail(message, client);
   return { id: job.id, queued: true };
 }
@@ -39,6 +40,13 @@ export async function processPendingEmails() {
     const directory = path.join(process.cwd(), ".local-data/mail"); await mkdir(directory, { recursive: true });
     return processEmailQueue(async (message, id) => {
       await writeFile(path.join(directory, id + ".json"), JSON.stringify({ ...message, transport: "local-file", createdAt: new Date().toISOString() }, null, 2));
+    });
+  }
+  if (process.env.JOURNAL_EMAIL_TRANSPORT === "graph") {
+    let deliver: Awaited<ReturnType<typeof createGraphDelivery>> | undefined;
+    return processEmailQueue(async (message, id) => {
+      deliver ??= await createGraphDelivery();
+      await deliver(message, id);
     });
   }
   const transport = await createEmailTransport();

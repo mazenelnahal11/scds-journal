@@ -2,7 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { BookOpen, Home, FileText, CheckSquare, Settings, User as UserIcon, ShieldAlert, BarChart3 } from "lucide-react";
+import { BookOpen, BookCopy, Home, FileText, CheckSquare, Settings, User as UserIcon, ShieldAlert, BarChart3 } from "lucide-react";
 import { SignOutButton } from "./components/sign-out-button";
 import { MobileNav } from "./components/mobile-nav";
 
@@ -28,6 +28,7 @@ export default async function DashboardLayout({
   const mobileLinks: { href: string; label: string; icon: React.ReactNode }[] = [
     { href: "/dashboard", label: "Overview", icon: <Home className="w-4 h-4" /> },
     { href: "/dashboard/submissions", label: "My Submissions", icon: <FileText className="w-4 h-4" /> },
+    { href: "/dashboard/profile", label: "Profile", icon: <UserIcon className="w-4 h-4" /> },
   ];
   if (isReviewer) {
     mobileLinks.push({ href: "/dashboard/reviews", label: "Review Tasks", icon: <CheckSquare className="w-4 h-4" /> });
@@ -36,6 +37,7 @@ export default async function DashboardLayout({
     mobileLinks.push({ href: "/dashboard/editorial", label: "Editorial Queue", icon: <Settings className="w-4 h-4" /> });
   }
   if (isEIC) {
+    mobileLinks.push({ href: "/dashboard/issues", label: "Manage Issues", icon: <BookCopy className="w-4 h-4" /> });
     mobileLinks.push({ href: "/dashboard/admin", label: "User Management", icon: <ShieldAlert className="w-4 h-4" /> });
     mobileLinks.push({ href: "/dashboard/admin/analytics", label: "Analytics", icon: <BarChart3 className="w-4 h-4" /> });
   }
@@ -81,6 +83,9 @@ export default async function DashboardLayout({
           <SidebarLink href="/dashboard/submissions" icon={<FileText className="w-4 h-4" />}>
             My Submissions
           </SidebarLink>
+          <SidebarLink href="/dashboard/profile" icon={<UserIcon className="w-4 h-4" />}>
+            Profile
+          </SidebarLink>
 
           {isReviewer && (
             <>
@@ -109,6 +114,9 @@ export default async function DashboardLayout({
               <div className="mt-6 mb-2 px-3 text-[10px] font-bold text-text-muted uppercase tracking-wider font-work">
                 System
               </div>
+              <SidebarLink href="/dashboard/issues" icon={<BookCopy className="w-4 h-4" />}>
+                Manage Issues
+              </SidebarLink>
               <SidebarLink href="/dashboard/admin" icon={<ShieldAlert className="w-4 h-4" />}>
                 User Management
               </SidebarLink>

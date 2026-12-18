@@ -8,6 +8,8 @@ import {
 } from "@aws-sdk/client-s3";
 import { configurationErrors } from "../lib/environment";
 import { createEmailTransport } from "../lib/smtp";
+import { createGraphDelivery } from "../lib/graph-mail";
+import { emailDeliveryEnabled } from "../lib/email-policy";
 
 loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 async function main() {
@@ -73,8 +75,13 @@ async function main() {
       },
     ],
     [
-      "University SMTP authentication (no email sent)",
+      "University email authentication",
       async () => {
+        if (!emailDeliveryEnabled()) return;
+        if (process.env.JOURNAL_EMAIL_TRANSPORT === "graph") {
+          await createGraphDelivery();
+          return;
+        }
         const transport = await createEmailTransport();
         try {
           await transport.verify();

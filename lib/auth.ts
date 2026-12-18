@@ -48,7 +48,7 @@ export const {
   pages: {
     signIn: "/auth/login",
     newUser: "/auth/register",
-    error: "/auth/error",
+    error: "/auth/login",
   },
   providers: [
     CredentialsProvider({
@@ -79,18 +79,14 @@ export const {
           return null;
         }
 
+        if (!(await bcrypt.compare(password, user.passwordHash))) return null;
+
         if (emailVerificationRequired() && !user.emailVerified) {
           throw new CustomAuthError("EMAIL_NOT_VERIFIED");
         }
 
         if (!user.isActive || user.deletedAt) {
           throw new CustomAuthError("ACCOUNT_DEACTIVATED");
-        }
-
-        const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-
-        if (!isPasswordValid) {
-          return null;
         }
 
         return {
@@ -121,6 +117,7 @@ export const {
         if (!user && token.passwordVersion !== version) return null;
         token.passwordVersion = version;
         token.role = current.role as UserRole;
+        token.name = current.name;
       }
       return token;
     },

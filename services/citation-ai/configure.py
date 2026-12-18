@@ -8,6 +8,7 @@ import secrets
 import sys
 from zipfile import ZipFile
 from service import verify_external_bundle
+from low_memory import verify_runtime
 
 def main():
     parser=argparse.ArgumentParser()
@@ -34,7 +35,11 @@ def main():
                 target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(blob)
         bundle=destination
     expected=json.loads((service/'frozen_fp32_profile.json').read_text())
-    verify_external_bundle(bundle,expected)
+    active=json.loads((service/'model_manifest.json').read_text())
+    if active.get('precision_profile') in ['nf4_fp16_cpu_relation_v1','int8_fp16_cpu_relation_v1']:
+        verify_runtime(bundle,active)
+    else:
+        verify_external_bundle(bundle,expected)
     config_path=private/'config.json'
     old=json.loads(config_path.read_text(encoding='utf-8-sig')) if config_path.exists() else {}
     config={'python':sys.executable,'CITATION_MODEL_BUNDLE':str(bundle),
@@ -43,7 +48,7 @@ def main():
         'CITATION_AI_TOKEN':old.get('CITATION_AI_TOKEN') or secrets.token_hex(32),'port':args.port}
     config_path.write_text(json.dumps(config,indent=2),encoding='utf-8')
     environment=root/'.env.local';text=environment.read_text(encoding='utf-8-sig') if environment.exists() else ''
-    for key,value in {'CITATION_AI_SERVICE_URL':f'http://127.0.0.1:{args.port}',
+    for key,value in {'CITATION_AI_MODE':'live','CITATION_AI_SERVICE_URL':f'http://127.0.0.1:{args.port}',
         'CITATION_AI_TOKEN':config['CITATION_AI_TOKEN'],'CITATION_AI_TIMEOUT_MS':'180000',
         'CITATION_AI_MANIFEST_PATH':str(service/'model_manifest.json')}.items():
         line=key+'='+json.dumps(value)

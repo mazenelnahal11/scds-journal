@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: { cpus: 2 },
+  // Keep Auth.js cookies on the configured origin when middleware redirects.
+  skipMiddlewareUrlNormalize: true,
   typescript: {
     ignoreBuildErrors: false,
   },

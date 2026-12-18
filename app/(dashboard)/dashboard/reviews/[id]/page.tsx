@@ -8,33 +8,56 @@ import { ArrowLeft, CheckCircle, FileText, AlertTriangle, MessageSquare } from "
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
+import type { inferRouterOutputs } from "@trpc/server";
+import type { AppRouter } from "@/server";
+
+type Review = inferRouterOutputs<AppRouter>["reviews"]["getAssigned"][number];
+type Decision = "ACCEPT" | "MINOR_REVISION" | "MAJOR_REVISION" | "REJECT";
+const defaultScores = { originality: 3, technicalQuality: 3, clarity: 3, significance: 3, references: 3 };
+
+function readScores(value: string | null) {
+  if (!value) return defaultScores;
+  try {
+    return { ...defaultScores, ...JSON.parse(value) } as typeof defaultScores;
+  } catch {
+    return defaultScores;
+  }
+}
 
 export default function ReviewEvaluationForm() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
 
-  // We actually don't have a getReviewById in trpc. Let's use getAssigned and filter.
-  // Wait, trpc.reviews doesn't have getById either. We can just use the submission ID directly or fetch all user's assignments and find this one.
   const { data: assignments, isLoading } = trpc.reviews.getAssigned.useQuery();
   const review = assignments?.find(r => r.id === params.id);
 
-  const submitReviewMut = trpc.reviews.submitReview.useMutation();
-
-  const [decision, setDecision] = useState<string>("MINOR_REVISION");
-  const [commentsToAuthor, setCommentsToAuthor] = useState("");
-  const [confidentialComments, setConfidentialComments] = useState("");
-  const [scores, setScores] = useState({
-    originality: 3,
-    technicalQuality: 3,
-    clarity: 3,
-    significance: 3,
-    references: 3,
-  });
-
-  if (isLoading) return <div className="p-12 text-center text-text-muted">Loading review matrix...</div>;
-  if (!review) return <div className="p-12 text-center text-red-500">Assignment not found or unauthorized.</div>;
+  if (isLoading) return <div className="p-12 text-center text-text-muted">Loading review…</div>;
+  if (!review) return <div className="p-12 text-center text-red-500">Assignment unavailable.</div>;
   if (review.isComplete) return <div className="p-12 text-center text-green-600 font-bold">This review has already been submitted.</div>;
-  if (!["SUBMITTED", "DESK_REVIEW", "IN_REVIEW"].includes(review.submission.status)) return <div className="p-12 text-center text-text-secondary">This review assignment is closed while the manuscript is {review.submission.status.toLowerCase().replaceAll("_", " ")}.</div>;
+  if (!["SUBMITTED", "DESK_REVIEW", "IN_REVIEW"].includes(review.submission.status)) return <div className="p-12 text-center text-text-secondary">This review assignment is closed.</div>;
+  return <ReviewForm key={review.id} review={review} />;
+}
+
+function ReviewForm({ review }: { review: Review }) {
+  const router = useRouter();
+  const utils = trpc.useUtils();
+  const submitReviewMut = trpc.reviews.submitReview.useMutation();
+  const saveDraftMut = trpc.reviews.saveDraft.useMutation();
+
+  const [decision, setDecision] = useState((review.decision || "MINOR_REVISION") as Decision);
+  const [commentsToAuthor, setCommentsToAuthor] = useState(review.commentsToAuthor || "");
+  const [confidentialComments, setConfidentialComments] = useState(review.confidentialComments || "");
+  const [scores, setScores] = useState(() => readScores(review.scores));
+
+  const payload = { reviewId: review.id, decision, commentsToAuthor, confidentialComments, scores };
+  async function saveDraft() {
+    try {
+      await saveDraftMut.mutateAsync(payload);
+      await utils.reviews.getAssigned.invalidate();
+      notify("Review draft saved.", "success");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Draft could not be saved.");
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,17 +67,12 @@ export default function ReviewEvaluationForm() {
     }
 
     try {
-      await submitReviewMut.mutateAsync({
-        reviewId: review.id,
-        decision: decision as "ACCEPT" | "MINOR_REVISION" | "MAJOR_REVISION" | "REJECT",
-        commentsToAuthor,
-        confidentialComments,
-        scores,
-      });
+      await submitReviewMut.mutateAsync(payload);
+      await utils.reviews.getAssigned.invalidate();
       notify("Review submitted successfully.", "success");
       router.push("/dashboard/reviews");
-    } catch {
-      notify("Failed to submit review. Please try again.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Review could not be submitted.");
     }
   };
 
@@ -92,6 +110,7 @@ export default function ReviewEvaluationForm() {
            <p className="text-sm text-text-secondary leading-relaxed bg-surface border border-surface-dim p-4 rounded sharp">
               {review.submission.abstract}
            </p>
+           {review.submission.manuscriptUrl && <a className="btn btn-secondary mt-4" target="_blank" rel="noreferrer" href={`/api/download?key=${encodeURIComponent(review.submission.manuscriptUrl)}`}>Download Manuscript PDF</a>}
          </div>
       </div>
 
@@ -116,6 +135,8 @@ export default function ReviewEvaluationForm() {
                        <button
                          key={val}
                          type="button"
+                         aria-label={`${metric.label} ${val}`}
+                         aria-pressed={scores[metric.key as keyof typeof scores] === val}
                          onClick={() => handleScoreChange(metric.key as keyof typeof scores, val)}
                          className={`w-10 h-10 rounded sharp border flex items-center justify-center font-bold transition-colors ${
                            scores[metric.key as keyof typeof scores] === val
@@ -138,10 +159,12 @@ export default function ReviewEvaluationForm() {
 
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <label className="input-label flex items-center gap-2">
+                <label htmlFor="review-public-feedback" className="input-label flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-secondary" /> Comments to Authors (Visible to Authors)
                 </label>
                 <textarea
+                  id="review-public-feedback"
+                  maxLength={12000}
                   required
                   rows={8}
                   className="input-field resize-y bg-surface-low p-3 rounded"
@@ -153,10 +176,12 @@ export default function ReviewEvaluationForm() {
               </div>
 
               <div className="flex flex-col gap-1 mt-4 point">
-                <label className="input-label flex items-center gap-2 text-indigo-700">
+                <label htmlFor="review-confidential-feedback" className="input-label flex items-center gap-2 text-indigo-700">
                   <AlertTriangle className="w-4 h-4 text-indigo-500" /> Confidential Comments (Visible to Editors Only)
                 </label>
                 <textarea
+                  id="review-confidential-feedback"
+                  maxLength={12000}
                   rows={4}
                   className="input-field resize-y border-indigo-200 focus:border-indigo-500 bg-indigo-50 p-3 rounded"
                   placeholder="Private notes to the editorial board regarding suspicion of plagiarism, severe methodological flaws, etc..."
@@ -180,7 +205,8 @@ export default function ReviewEvaluationForm() {
                 <button
                   key={opt.val}
                   type="button"
-                  onClick={() => setDecision(opt.val)}
+                  onClick={() => setDecision(opt.val as Decision)}
+                  aria-pressed={decision === opt.val}
                   className={`p-4 rounded border-2 font-bold text-center transition-all ${
                     decision === opt.val ? `${opt.color} shadow-sm ring-2 ring-offset-2 ring-primary` : "border-surface-dim bg-surface text-text-muted hover:border-text-muted"
                   }`}
@@ -190,8 +216,9 @@ export default function ReviewEvaluationForm() {
               ))}
             </div>
 
-            <div className="mt-10 pt-6 border-t border-surface-dim flex justify-end">
-               <button type="submit" disabled={submitReviewMut.isPending} className="btn btn-primary h-12 px-10 text-lg shadow-lg">
+            <div className="mt-10 pt-6 border-t border-surface-dim flex flex-wrap gap-3 justify-end">
+               <button type="button" className="btn btn-secondary" disabled={saveDraftMut.isPending || submitReviewMut.isPending} onClick={saveDraft}>Save Draft</button>
+               <button type="submit" disabled={submitReviewMut.isPending || saveDraftMut.isPending} className="btn btn-primary h-12 px-10 text-lg shadow-lg">
                  {submitReviewMut.isPending ? "Submitting..." : <><CheckCircle className="w-5 h-5 mr-2" /> Finalize & Submit Review</>}
                </button>
             </div>

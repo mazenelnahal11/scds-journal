@@ -1,10 +1,10 @@
 # Local journal and citation AI
 
-## Current presentation mode
+## Presentation and live modes
 
 The journal presents citation auditing as a **research concept**, grounded in the accompanying paper. The public `/research` page and editorial concept card explain the proposed workflow and the roles of Qwen and DeBERTa. The presentation runs independently of GPU inference.
 
-`CITATION_AI_MODE=concept` is the default. The website loads the concept card directly, and server guards stop inference and AI PDF requests before contacting the model service. `npm run local:start` starts the journal and its local email worker. The AI startup command explains the concept status. Retained inference code and recorded research fixtures support a future, separately validated deployment.
+`CITATION_AI_MODE=concept` is the presentation default. Set up the verified bundle to activate `CITATION_AI_MODE=live` and open the Citation Evidence Checks panel inside an editor's manuscript page. The Windows launcher starts the journal, the mail worker, and, in live mode, the configured private model service.
 
 See [TEST_CASES.md](../TEST_CASES.md) for the current test commands and presentation walkthrough. The sections below document the retained inference implementation and its earlier hardware experiments.
 
@@ -50,7 +50,7 @@ npm run build
 npm run local:start
 ```
 
-`configure.py` verifies the frozen parent bundle, creates a private bearer token, and connects the journal’s server environment. The public model revisions and original adapters remain pinned. `run_local.py` sets a writable temporary directory. The configured Python executable and cache persist in `.citation-ai/config.json`.
+`configure.py` verifies the frozen parent bundle and the active serving files, creates a private bearer token, and enables live use in `.env.local`. The public model revisions and original adapters remain pinned. `run_local.py` sets a writable temporary directory. The configured Python executable and cache persist in `.citation-ai/config.json`. Run the configurator again after moving the bundle or Python environment.
 
 Build with the AI worker stopped on a 16 GB Windows machine to reduce peak host-memory demand. Windows paging capacity must accommodate model loading, inference, the web process and other running applications. Startup and inference errors appear in the private service logs; code-location diagnostics exclude manuscript text.
 

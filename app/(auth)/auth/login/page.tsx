@@ -31,18 +31,22 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        if (result.error === "EMAIL_NOT_VERIFIED") {
+        if (result.code === "EMAIL_NOT_VERIFIED") {
           setError("Please verify your email address before signing in. Check your inbox for the verification link.");
-        } else if (result.error === "RATE_LIMITED") {
+        } else if (result.code === "RATE_LIMITED") {
           setError("Too many login attempts. Your account has been temporarily locked for 15 minutes. Please try again later.");
-        } else if (result.error === "ACCOUNT_DEACTIVATED") {
+        } else if (result.code === "ACCOUNT_DEACTIVATED") {
           setError("Your account has been deactivated. Please contact the editorial office.");
         } else {
           setError("Invalid email or password.");
         }
         setIsLoading(false);
       } else {
-        router.push("/dashboard");
+        const requested = new URLSearchParams(window.location.search).get("returnTo");
+        const destination = new URL(requested?.startsWith("/dashboard") ? requested : "/dashboard", window.location.origin);
+        const allowed = destination.origin === window.location.origin &&
+          (destination.pathname === "/dashboard" || destination.pathname.startsWith("/dashboard/"));
+        router.push(allowed ? destination.pathname + destination.search + destination.hash : "/dashboard");
         router.refresh();
       }
     } catch {

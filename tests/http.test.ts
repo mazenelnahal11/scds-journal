@@ -83,6 +83,9 @@ test(
     const page = await request("/dashboard/editorial");
     assert.ok([302, 303, 307, 308].includes(page.status));
     assert.ok(page.headers.get("location")?.includes("/auth/login"));
+    const redirected = new URL(page.headers.get("location")!, origin);
+    assert.equal(redirected.origin, new URL(origin!).origin);
+    assert.equal(redirected.searchParams.get("returnTo"), "/dashboard/editorial");
   const forged = await request("/dashboard/editorial", { headers: { Cookie: "authjs.session-token=invalid-test-token" } });
   assert.ok([302, 303, 307, 308].includes(forged.status));
   assert.ok(forged.headers.get("location")?.includes("/auth/login"));
