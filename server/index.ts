@@ -9,6 +9,7 @@ import { authRouter } from "./routers/auth";
 import { adminRouter } from "./routers/admin";
 import { createTRPCRouter } from "./trpc";
 import { citationsRouter } from "./routers/citations";
+import { aiLabRouter } from "./routers/aiLab";
 
 /**
  * Main application router
@@ -24,6 +25,7 @@ export const appRouter = createTRPCRouter({
   auth: authRouter,
   admin: adminRouter,
   citations: citationsRouter,
+  aiLab: aiLabRouter,
 });
 
 export type AppRouter = typeof appRouter;

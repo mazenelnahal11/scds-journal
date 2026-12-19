@@ -45,6 +45,7 @@ function SubmissionForm() {
   const { data: clusters } = trpc.clusters.getAll.useQuery();
   const createSubMutation = trpc.submissions.create.useMutation();
   const updateDraftMutation = trpc.submissions.updateDraft.useMutation();
+  const suggestClusterMutation = trpc.aiLab.classifyCluster.useMutation();
   useEffect(() => {
     if (!existingDraft || existingDraft.status !== "DRAFT" || initializedDraft.current === draftId) return;
     initializedDraft.current = draftId;
@@ -215,7 +216,31 @@ function SubmissionForm() {
                  </select>
                </div>
                <div className="flex flex-col gap-1">
-                 <label className="input-label">Research Cluster</label>
+                 <div className="flex items-center justify-between gap-2">
+                   <label className="input-label">Research Cluster</label>
+                   <button
+                     type="button"
+                     disabled={suggestClusterMutation.isPending || metadata.title.trim().length < 3 || metadata.abstract.trim().length < 10}
+                     onClick={async () => {
+                       try {
+                         const res = await suggestClusterMutation.mutateAsync({
+                           title: metadata.title.trim(),
+                           abstract: metadata.abstract.trim(),
+                         });
+                         const matched = clusters?.find((c) => c.slug === res.topCluster.slug);
+                         if (matched) {
+                           setMetadata((prev) => ({ ...prev, clusterId: matched.id }));
+                           notify(`Suggested: ${matched.name} (${(res.topCluster.probability * 100).toFixed(0)}% Naive Bayes confidence)`, "success");
+                         }
+                       } catch {
+                         notify("Enter a title and abstract first to suggest a cluster.");
+                       }
+                     }}
+                     className="text-[11px] font-semibold text-secondary hover:underline disabled:opacity-40"
+                   >
+                     {suggestClusterMutation.isPending ? "Classifying..." : "Suggest Cluster (ML)"}
+                   </button>
+                 </div>
                  <select
                    required
                    className="input-field py-2"
