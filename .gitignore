@@ -10,6 +10,7 @@
 /coverage
 /playwright-report
 /test-results
+/.pytest_cache/
 /artifacts/readiness/
 /deployment-package
 *.rar

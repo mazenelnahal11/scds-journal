@@ -1,0 +1,126 @@
+{
+  "python_version": "3.11.9",
+  "dataset_path": "eval_dataset.json",
+  "dataset_sha256": "87ff7abdce4a17eb59525e295a33a9499c5e3ffd5d1de574ad3f46c8d92ff9a8",
+  "dataset_size": 18,
+  "reproducible": true,
+  "baseline_tfidf_cosine": {
+    "samples": 18,
+    "relation_accuracy": 0.9444,
+    "relation_macro_precision": 0.9524,
+    "relation_macro_recall": 0.9444,
+    "relation_macro_f1": 0.9441,
+    "per_class": {
+      "SUPPORT": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 6
+      },
+      "CONTRADICT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "NOINFO": {
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "support": 6
+      }
+    },
+    "confusion_matrix_labels": [
+      "SUPPORT",
+      "CONTRADICT",
+      "NOINFO"
+    ],
+    "confusion_matrix": [
+      [
+        5,
+        0,
+        1
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        6
+      ]
+    ],
+    "validity_accuracy": 0.9444,
+    "validity_macro_f1": 0.9345,
+    "error_count": 1,
+    "errors": [
+      {
+        "id": "sup-06",
+        "true_label": "SUPPORT",
+        "pred_label": "NOINFO",
+        "true_validity": "ACCURATE",
+        "pred_validity": "NOT_ACCURATE",
+        "confidence": 0.9376,
+        "cosine_similarity": 0.0624
+      }
+    ],
+    "prediction_digest": "55a579549d0784e48e79cad34c2b9900be0c9dc4a3d15bdd05da8d92b0ace917"
+  },
+  "deberta_v3_nli_fever": {
+    "samples": 18,
+    "relation_accuracy": 1.0,
+    "relation_macro_precision": 1.0,
+    "relation_macro_recall": 1.0,
+    "relation_macro_f1": 1.0,
+    "per_class": {
+      "SUPPORT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "CONTRADICT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "NOINFO": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      }
+    },
+    "confusion_matrix_labels": [
+      "SUPPORT",
+      "CONTRADICT",
+      "NOINFO"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        6
+      ]
+    ],
+    "validity_accuracy": 1.0,
+    "validity_macro_f1": 1.0,
+    "error_count": 0,
+    "errors": [],
+    "prediction_digest": "b0d2f0dba6ea94373045008044264b619382140ee68492be276e843b23536c30"
+  },
+  "deberta_reproducible_sample_match": true
+}

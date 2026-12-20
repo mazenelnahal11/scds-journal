@@ -6,12 +6,26 @@ The local edition runs end-to-end on your computer with SQLite, local PDF storag
 
 ## Quick Start (Local + Live AI)
 
-Install **Node.js 22**, **Python 3.11+**, and Git, then run:
+### Prerequisites
+- **Node.js 22+** and **Git**
+- **Python 3.10+** (verified on Python `3.11.9` and `3.13.3`)
+
+### 1. Install Web & Python Dependencies
 
 ```powershell
 git clone https://github.com/mazenelnahal11/scds-journal.git
 cd scds-journal
 npm ci
+
+# Set up Python >= 3.10 environment for Citation AI, pytest, and evaluation pipeline
+python -m venv .venv-ai
+.venv-ai\Scripts\python.exe -m pip install --upgrade pip
+.venv-ai\Scripts\python.exe -m pip install -r services/citation-ai/requirements.txt
+```
+
+### 2. Initialize Demo Data & Run Locally
+
+```powershell
 npm run demo:setup
 npm run build
 npm run local:start
@@ -19,7 +33,7 @@ npm run local:start
 
 Or double-click **`presentation/START_DEMO.bat`** on Windows (and **`presentation/STOP_DEMO.bat`** when finished).
 
-Open **http://127.0.0.1:3000** (Citation AI health: **http://127.0.0.1:8083/health**).
+Open **http://127.0.0.1:3000** (AI Lab: **http://127.0.0.1:3000/dashboard/ai-lab** · Citation AI health: **http://127.0.0.1:8083/health**).
 
 ### Drag-and-Drop Presentation Kit (`presentation/`)
 - [presentation/CREDENTIALS.md](presentation/CREDENTIALS.md) — All 6 demo accounts and URLs
@@ -103,11 +117,29 @@ Deploy the entire platform for free using **Vercel** (Next.js) + **Neon/Supabase
 
 ## Verification commands
 
-```bash
+```powershell
+# TypeScript, ESLint, and 92 JS/TS unit & AI engine tests
 npm run check
+
+# Isolated SQLite database + signed PDF storage workflow tests
 npm run test:integration
+
+# Python >= 3.10 automated tests via pytest (26 tests)
+.venv-ai\Scripts\python.exe -m pytest services/citation-ai -v
+
+# Reproducible AI data & baseline-vs-DeBERTa evaluation pipeline
+.venv-ai\Scripts\python.exe services/citation-ai/evaluate_pipeline.py
+
+# Production build
 npm run build
 ```
+
+## Engineering & AI Documentation
+- [documentation/AI_EVALUATION.md](documentation/AI_EVALUATION.md) — Baseline comparison, AI metrics, confusion matrices, error analysis, bias, privacy, limitations, and human review
+- [documentation/DATABASE_3NF_AND_ER.md](documentation/DATABASE_3NF_AND_ER.md) — 1NF/2NF/3NF normalization audit & Mermaid ER diagram
+- [documentation/REQUIREMENTS.md](documentation/REQUIREMENTS.md) — Software Requirements Specification (FR/NFR) & stack note
+- [documentation/UML_DIAGRAMS.md](documentation/UML_DIAGRAMS.md) — Use Case & Class diagrams
+- [documentation/FREE_HOSTING.md](documentation/FREE_HOSTING.md) — \$0/month cloud deployment (Vercel + Neon/Supabase + Hugging Face Spaces)
 
 With the server running, use a second terminal:
 

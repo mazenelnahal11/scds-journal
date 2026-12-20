@@ -1,0 +1,128 @@
+[
+  {
+    "id": "sup-01",
+    "claim": "Adaptive structured pruning reduced transformer inference latency by 41 percent on edge GPUs while maintaining full classification accuracy [1].",
+    "evidence": "We evaluated our adaptive structured pruning schedule across three edge GPU platforms. Adaptive structured pruning reduced transformer inference latency by 41 percent on edge GPUs while maintaining full classification accuracy compared with the unpruned dense baseline.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "sup-02",
+    "claim": "Differential privacy with a clipping norm of 1.0 preserved 94 percent of baseline utility on tabular health records (Kim et al., 2024).",
+    "evidence": "In our hospital cohort benchmark, applying differential privacy with a gradient clipping norm of 1.0 retained 94 percent of the non-private baseline utility across tabular electronic health records.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "sup-03",
+    "claim": "Graph neural networks outperformed gradient-boosted trees on molecular solubility prediction benchmarks [4].",
+    "evidence": "Across all five molecular solubility benchmarks, message-passing graph neural networks achieved lower root-mean-square error and consistently outperformed gradient-boosted decision trees.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "sup-04",
+    "claim": "Kubernetes horizontal pod autoscaling lowered tail latency during bursty traffic spikes by 28 percent (Hassan, 2023).",
+    "evidence": "Load-testing under synthetic bursty traffic showed that enabling Kubernetes horizontal pod autoscaling reduced p99 tail latency by 28 percent relative to static replica counts.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "sup-05",
+    "claim": "Double-blind peer review reduced institutional prestige bias in manuscript acceptance decisions [7].",
+    "evidence": "Our randomized audit of 1,400 submissions found that masking author names and affiliations in double-blind peer review significantly reduced acceptance disparities favoring high-prestige institutions.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "sup-06",
+    "claim": "Quantizing language model weights to 8-bit integers cut GPU memory usage nearly in half without major accuracy loss (Chen et al., 2025).",
+    "evidence": "Post-training 8-bit integer quantization reduced GPU VRAM footprint by 48 percent on 4-billion-parameter language models while preserving within 0.4 percentage points of FP16 benchmark accuracy.",
+    "label": "SUPPORT",
+    "validity": "ACCURATE"
+  },
+  {
+    "id": "con-01",
+    "claim": "Clinical trials demonstrated that synthetic data augmentation completely eliminated diagnostic bias across all demographic subgroups (Patel et al., 2024).",
+    "evidence": "Across four multi-center clinical trials, synthetic data augmentation failed to eliminate diagnostic bias and instead increased false-negative disparities in underrepresented demographic subgroups by 11.4 percentage points.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "con-02",
+    "claim": "Increasing batch size beyond 2,048 consistently improved generalization on small medical imaging datasets [2].",
+    "evidence": "Contrary to large-scale vision pretraining, raising the mini-batch size above 2,048 sharply degraded out-of-distribution generalization on small medical imaging cohorts due to sharp minima.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "con-03",
+    "claim": "Serverless functions achieved lower cold-start latency than always-warm containerized microservices (Omar & Lin, 2024).",
+    "evidence": "Benchmarking under intermittent workloads revealed that serverless functions suffered 6x higher cold-start latency than always-warm containerized microservices running on Kubernetes.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "con-04",
+    "claim": "Federated averaging prevented all gradient inversion attacks without additional cryptographic protection [9].",
+    "evidence": "We show that standard federated averaging remains vulnerable to gradient inversion attacks that reconstruct private patient images unless secure aggregation or differential privacy is applied.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "con-05",
+    "claim": "Static type checking eliminated runtime memory leaks in production Node.js services (Alvarez, 2023).",
+    "evidence": "While static TypeScript checking caught null-dereference bugs early, it had no measurable effect on preventing heap memory leaks caused by retained event listeners in production Node.js services.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "con-06",
+    "claim": "Prompt engineering alone achieved higher factual precision than retrieval-augmented generation on biomedical QA [11].",
+    "evidence": "Retrieval-augmented generation surpassed zero-shot and few-shot prompt engineering by 19.2 F1 points on biomedical question answering, with prompt-only models hallucinating citations frequently.",
+    "label": "CONTRADICT",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-01",
+    "claim": "Transformer pruning reduced carbon emissions during training by 60 percent across cloud datacenters [3].",
+    "evidence": "We evaluated our adaptive structured pruning schedule across three edge GPU platforms and measured inference latency and classification accuracy on image benchmarks.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-02",
+    "claim": "Zero-trust network policies cut enterprise security operating budgets by half within six months (Sato, 2024).",
+    "evidence": "This survey reviews zero-trust network architecture principles, micro-segmentation protocols, and mutual TLS authentication mechanisms used in modern enterprise deployments.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-03",
+    "claim": "Eye-tracking interfaces doubled reading comprehension scores for undergraduate computer science students [5].",
+    "evidence": "We designed an accessible eye-tracking prototype for desktop browsers and gathered qualitative usability interviews from twelve adult participants regarding cursor fatigue.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-04",
+    "claim": "CRISPR base editing achieved 99 percent off-target safety in Phase III human trials (Nadia et al., 2025).",
+    "evidence": "Computational sequence alignment pipelines were used to predict candidate guide RNA binding sites in vitro, highlighting the importance of high-coverage sequencing.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-05",
+    "claim": "Automated SQL query optimizers reduced cloud storage billing by 45 percent on PostgreSQL clusters [8].",
+    "evidence": "Our study benchmarks B-tree and hash index lookup latency on PostgreSQL read replicas under uniform synthetic workloads with 10 million rows.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  },
+  {
+    "id": "noi-06",
+    "claim": "Multimodal diffusion models outperformed radiologists in detecting early-stage lung nodules [12].",
+    "evidence": "We introduce a synthetic chest X-ray dataset generated by latent diffusion models and analyze image fidelity using Frechet Inception Distance.",
+    "label": "NOINFO",
+    "validity": "NOT_ACCURATE"
+  }
+]
